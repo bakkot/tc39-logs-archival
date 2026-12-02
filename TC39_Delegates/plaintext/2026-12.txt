@@ -116,3 +116,516 @@ also did this: https://github.com/tc39/proposal-cancellation/pull/35/changes/5ea
 [19:28:41.0860] <bakkot>
 (in both directions, since we might as well)
 
+[06:32:16.0693] <James M Snell>
+Just want to confirm what time we're starting today. 
+
+[06:32:47.0324] <James M Snell>
+* Just want to confirm what time we're starting today.  (given the scheduling snafu yesterday)
+
+[07:13:08.0647] <Chris de Almeida>
+16:00 UTC
+
+[07:15:07.0101] <Chris de Almeida>
+btw, whoever suggested that we post times in UTC to avoid what happened, that would not have helped.  we originally had it for one timezone and then later switched the timezone.  we forgot to update it on the agenda itself, and then the agenda time got copied to the Reflector post.  if we had the UTC on there, it would have been the same problem -- one place would have said 16:00 and the other two would have had 15:00
+
+[08:07:58.0272] <Caio Lima>
+Isn't Annex-B part of spec that new non-web implementations might choose not to implement? If so, keeping it legacy and removing form Annex-B would force new implementations to implement that to be spec compliant, but also recommend to not support its use. So why implement it in the first place? May this was the motivation to place on Annex-B (just a guess, I don't have history).
+
+[08:08:58.0931] <Michael Ficarra>
+seriously, who uses *either* `substr` or `substring`? `slice` always
+
+[08:10:33.0495] <nicolo-ribaudo>
+Counter-proposal: move `substring` to Annex B
+
+[08:10:47.0611] <Chris de Almeida>
+wow... looking at my own code in our largest project, I am using mostly slice, substr, and substring .. in that order
+
+[08:11:46.0783] <Chris de Almeida>
+although the last two only amount to a handful of instances
+
+[08:15:58.0195] <Michael Ficarra>
+@just
+
+[08:16:04.0563] <Michael Ficarra>
+* @jridgewell:matrix.org RTL languages
+
+[08:19:14.0677] <nicolo-ribaudo>
+I was half-jocking but now that I'm looking into what it does it actually seems like something we should do
+
+[08:19:28.0656] <Michael Ficarra>
+personally, I don't think we've made any progress unless we move it into the main body without a legacy marker
+
+[08:19:57.0160] <Michael Ficarra>
+* @jridgewell:matrix.org RTL languages, whose start is not on the left and whose end is not on the right
+
+[08:22:10.0364] <Justin Ridgewell>
+I do agree `substr` is an absolutely awful name due to `substring`
+
+[08:22:26.0198] <Justin Ridgewell>
+It is confusing, but it is also used in the wild.
+
+[08:24:45.0292] <Richard Gibson>
+if we need to conserve legacy status for one of the three, `substring` is the best candidate
+
+[08:26:05.0284] <nicolo-ribaudo>
+ljharb: .substr takes the length; .slice takes the end. It's not the same API shape.
+
+[08:26:28.0837] <nicolo-ribaudo>
+It's .substring that kind of has the same API shape as .slice, except for how it does clamping
+
+[08:27:06.0751] <Chris de Almeida>
+we should have known 30 mins would be insufficient for this topic  😄
+
+[08:27:39.0317] <Michael Ficarra>
+seriously, anything Annex B related needs more than that
+
+[08:27:54.0443] <nicolo-ribaudo>
+Omitting semicolons is not legacy!
+
+[08:28:16.0848] <ljharb>
+it should be though
+
+[08:28:35.0361] <nicolo-ribaudo>
+I would be happy to provide my +1 if you present it :P
+
+[08:28:59.0137] <Michael Ficarra>
+unfortunately, we are only like 80-20 in agreement with that somehow
+
+[08:29:19.0605] <ljharb>
+lol we already tried, and then Brendan took back his support
+
+[08:33:15.0336] <ljharb>
+tbc anything in annex B already has normative optional and legacy and can be editorially inclined in the spec if it retains those labels. Consensus is only required to remove one of those labels.
+
+[08:35:58.0475] <jmdyck>
+s/inclined/inlined/ ?
+
+[08:37:14.0610] <Michael Ficarra>
+to be clear about the difference here, we were making it clear that json/text modules *without* a `type` attribute are okay, but a JSON module with `type: "text"` and a text module with `type: "json"` are *not* okay
+
+[08:37:41.0644] <Michael Ficarra>
+which is what we *think* the intent was, but it wasn't exactly what the text said when it was agreed to for 2.7/3
+
+[08:38:18.0826] <Michael Ficarra>
+so we wanted to make sure nobody objected to that
+
+[08:38:19.0729] <nicolo-ribaudo>
+And this was just a clarification in the note for something already reuqired by the normative text right above
+
+[08:39:03.0956] <nicolo-ribaudo>
+This is the normative text that the note refers to
+
+[08:56:09.0497] <Ashley Claymore>
+guybedford: btw, agenda needs link to slides
+
+[08:57:37.0372] <eemeli>
+Michael Ficarra: I've updated the `.substr` PR: https://github.com/tc39/ecma262/pull/4087
+
+[09:00:38.0157] <Michael Ficarra>
+okay, so my understanding is "there's a lot of code that uses this, both web and non-web" is the motivation for making it non-optional, which requires moving it out of Annex B, but we still think it's gross and shouldn't be used by new code so we're going to continue marking it as legacy
+
+[09:00:45.0149] <Michael Ficarra>
+is that also your understanding, @eemeli:mozilla.org?
+
+[09:01:50.0556] <Michael Ficarra>
+the consequence of that would be that your editor still yells at you for doing it, which was one of your points of motivation
+
+[09:01:57.0538] <eemeli>
+That's my understanding of what we can agree on. I personally would prefer it not to be considered legacy either, but I don't believe that's an opinion the committee is likely to reach.
+
+[09:02:46.0682] <Chris de Almeida>
+"we still think it's gross" is really "we couldn't all agree that it wasn't gross"
+
+[09:02:54.0725] <eemeli>
+Of the three functions, I think `.substring` is the one that ought to be left out, if any.
+
+[09:03:54.0166] <eemeli>
+Yes, but it's pretty clear that there's sufficient opposition to make asking for it to be non-legacy to not be successful, so I'm happy to improve things at least a little bit.
+
+[09:03:58.0032] <Michael Ficarra>
+We don't get to write that in the spec. We have a consensus opinion and the consensus atm is that it's gross.
+
+[09:04:19.0615] <Chris de Almeida>
+I ... do not disagree
+
+[09:04:42.0433] <Michael Ficarra>
+personally, I would mark both substring and substr as legacy, there's no reason not to use slice
+
+[09:04:48.0114] <eemeli>
+I don't think we have a consensus for it being gross. We have a state of affairs that predates pretty much all of us.
+
+[09:04:55.0256] <Chris de Almeida>
+I would support you
+
+[09:05:22.0833] <eemeli>
+well, I had not considered that.
+
+[09:05:43.0990] <Michael Ficarra>
+we also have committee consensus for PTCs 😉
+
+[09:05:45.0527] <eemeli>
+I'd be fine also marking `.susbtring` as legacy.
+
+[09:08:08.0703] <eemeli>
+The further change to the PR would be
+```
+
+--- i/spec.html
++++ w/spec.html
+@@ -36701,3 +36701,3 @@ THH:mm:ss.sss
+
+-      <emu-clause id="sec-string.prototype.substring" type="built-in function">
++      <emu-clause id="sec-string.prototype.substring" type="built-in function" legacy>
+         <h1>String.prototype.substring ( _start_, _end_ )</h1>
+```
+
+[09:08:10.0248] <nicolo-ribaudo>
+Was waldemar's comment about value judgement only about substr vs substring, also also vs slice?
+
+[09:09:17.0072] <eemeli>
+Tbh, having both `.substr` and `.substring` as legacy would be clearer, as we do have `.slice`.
+
+[09:10:30.0333] <Michael Ficarra>
+I was on the queue to ask for that clarification, but we rand out of time 😞
+
+[09:10:33.0513] <Michael Ficarra>
+* I was on the queue to ask for that clarification, but we ran out of time 😞
+
+[09:10:55.0765] <eemeli>
+Does this rub anyone up the wrong way? Should we actually consider this?
+
+[09:11:21.0741] <Richard Gibson>
+immutable ArrayBuffer web integration start point: https://github.com/tc39/proposal-immutable-arraybuffer/issues/43
+
+[09:13:49.0397] <Chris de Almeida>
+see also: Decorators
+
+[09:14:47.0942] <bakkot>
+wasn't gonna say it
+
+[09:15:19.0755] <dminor>
+We already have an implementation in SpiderMonkey, but it's not shippable if the web integration isn't done
+
+[09:15:54.0852] <James M Snell>
+fwiw, I never said anything about forcing them to do anything. I'd want us to see about fixing the process on both sides so that things don't get blocked through inaction.
+
+[09:17:54.0409] <Chris de Almeida>
+I'm not sure how we can fix that via our processes, but I will keep an open mind
+
+[09:40:27.0163] <Michael Ficarra>
+I'm confused, is that Apple's position or just Anne's?
+
+[09:43:37.0684] <Ashley Claymore>
+pre-point of order. I'll need to drop in a min and stop note taking. Planning on getting train over the break
+
+[09:45:44.0408] <peetk>
+i gotchu
+
+[09:49:45.0150] <nicolo-ribaudo>
+keith_miller this shows that most code that reads `.code` uses strings: https://github.com/search?q=%22.code+%3D%3D%3D%22+language%3AJavaScript&type=code&p=1
+
+[11:00:29.0765] <Olivier Flückiger>
+Hmm, does zoom want a passcode for anybody else?
+
+[11:00:59.0139] <Chris de Almeida>
+on the web yes
+
+[11:01:45.0209] <Olivier Flückiger>
+ok, can we change that? I can't joint...
+
+[11:01:53.0655] <nicolo-ribaudo>
+It should be encoded in the URL. Use the original URL rather than reloading
+
+[11:02:02.0483] <nicolo-ribaudo>
+The one from the form
+
+[11:02:03.0228] <Olivier Flückiger>
+* ok, can we change that? I can't join...
+
+[11:02:17.0263] <Chris de Almeida>
+the form will give the code as well but I will DM
+
+[11:02:56.0496] <Olivier Flückiger>
+ok, weird. it worked the last two times when I reloaded the page
+
+[11:03:03.0952] <Olivier Flückiger>
+and then suddenly stopped
+
+[11:03:09.0471] <Olivier Flückiger>
+all good thanks
+
+[11:03:18.0212] <Olivier Flückiger>
+I am no registered twice I guess :)
+
+[11:03:25.0089] <Olivier Flückiger>
+* I am now registered twice I guess :)
+
+[11:03:46.0606] <chipmorningstar>
+You must be beside yourself with that.
+
+[11:06:45.0243] <Mathieu Hofman>
+My trick is to go back to the history and find the "Google redirect" page the form sends you to first. That has the full link that can be reused
+
+[11:07:04.0100] <Olivier Flückiger>
+Just need to make sure my identity is not observable.
+
+[11:12:01.0444] <nicolo-ribaudo>
+I feel like we might want to do a temp check
+
+[11:13:54.0533] <Michael Ficarra>
+💯 Nicolò, people who are looking for this are searching for `fma`
+
+[11:14:41.0416] <Justin Ridgewell>
+Isn't product sum a Matrix function?
+
+[11:15:12.0524] <nicolo-ribaudo>
+A number is just a very tiny matrix
+
+[11:17:56.0861] <Michael Ficarra>
+also, the proposed name for WebAssembly (not final) is `fma`: https://github.com/WebAssembly/relaxed-simd/issues/27
+
+[11:18:46.0680] <nicolo-ribaudo>
+Wow really nice temp checks with proper labels
+
+[11:18:52.0735] <bakkot>
+I agree that it's not used much but in the places it _is_ used it can be used a lot
+
+[11:19:01.0477] <bakkot>
+especially since we're not providing a vectorized version
+
+[11:32:51.0110] <Michael Ficarra>
+"not as fast as something that is unfit for purpose" is not a demerit
+
+[11:33:08.0884] <Michael Ficarra>
+why would we be comparing perf against `JSON.stringify` other than for curiosity?
+
+[11:35:45.0637] <Richard Gibson>
+JSON.stringify often _is_ functionally correct, given relevant application-specific constraints. The speed comparison matters.
+
+[11:37:31.0741] <Michael Ficarra>
+then compare against a version of Composites that is just as functionally correct, which will be more favourable for Composites
+
+[11:39:18.0291] <Michael Ficarra>
+comparing against `json-stable-stringify` would be ~fair
+
+[11:39:26.0066] <mgaudet>
+We're getting perilously close to [revisiting value types](https://github.com/tschneidereit/typed-objects-explainer/blob/master/valuetypes.md#the-valuetype-meta-type-definition). Which... I _personally_ am not uninterested in but there's a _long_ history of (personal blog post in drafting...) 
+
+[12:08:42.0682] <Michael Ficarra>
+> it's JavaScript, everything's full of cliffs
+THANK YOU! YES!
+
+[12:09:03.0316] <Michael Ficarra>
+we're being so *weird* about perf here
+
+[12:09:12.0940] <Michael Ficarra>
+* we're being so weird about perf here
+
+[12:23:26.0252] <Richard Gibson>
+did something just change with transcription? It's suddenly very heavy on em-dashes
+
+[12:24:00.0109] <bakkot>
+no but it's probably kind of an LLM and therefore tends to keep doing anything that it has just started doing
+
+[12:24:55.0940] <bakkot>
+I think they're actually an improvement over having all the same words but without emdashes for stutters, which is what it was before
+
+[12:25:06.0530] <bakkot>
+(well, maybe)
+
+[12:25:25.0669] <Richard Gibson>
+I agree, it's still flawed but overall better
+
+[12:25:35.0693] <Richard Gibson>
+just weird that we got into this mode mid-stream
+
+[12:25:49.0582] <nicolo-ribaudo>
+It varies a lot by speaker
+
+[12:26:07.0708] <nicolo-ribaudo>
+But yeah both Ashley and James are full of dashes
+
+[12:30:26.0076] <Michael Ficarra>
+I feel like the transcription has been worse this meeting than in the recent couple of meetings
+
+[12:30:42.0961] <Michael Ficarra>
+especially for non-native speakers
+
+[12:32:58.0637] <ljharb>
+i would fully support marking that legacy, ftr, it also sucks
+
+[12:33:19.0380] <bakkot>
+hm, there is a new STT model from the provider, but it claims it's not supposed to automatically switch over until December 15
+
+[12:33:53.0980] <bakkot>
+so it should be the same as at least the last two meetings
+
+[12:34:18.0917] <bakkot>
+I could explicitly switch it over to the new model to see if it's better tomorrow, if we think it's worth running the experiment
+
+[12:37:38.0942] <Michael Ficarra>
+oh my, em dashes everywhere!
+
+[12:38:14.0611] <Michael Ficarra>
+okay, it was not like this yesterday or even this morning, what is going on?
+
+[12:38:19.0635] <waldemar>
+— — — — — — —
+
+[12:38:35.0532] <bakkot>
+oh, the other problem here is that I have a regex that replaces like `the the` and it's not triggering when there's emdashes, I can probably fix that specific thing
+
+[12:39:22.0784] <waldemar>
+Transcription AIs are evolving very quickly now.
+
+[12:40:46.0951] <Richard Gibson>
+it literally happened inside a single agenda topic
+
+[12:41:27.0243] <bakkot>
+ok I cannot fix it because the fscking remote desktop software is too garbage, sorry
+
+[12:41:34.0969] <mgaudet>
+Wow. I'll try helping to clean up a bit too 
+
+[12:43:20.0197] <rbuckton>
+It's technically feasible to support userland generators via a wrapper, i.e. `new Iterator.Transferable(myIterator)`, which would delegate `next`/`return`/`throw` until `.transfer()` is invoked.
+
+[12:47:09.0571] <Michael Ficarra>
+lol yeah might as well put it on `Object.prototype`, it's just as unenforceable
+
+[12:48:12.0324] <rbuckton>
+Or, if only built-in iterators supported it, you could just do `Iterator.from(myIter)` to gain support.
+
+[12:51:44.0518] <Michael Ficarra>
+again, that's the author opting in
+
+[12:51:56.0089] <Michael Ficarra>
+there's a thousand ways we could allow the author to opt in
+
+[12:52:14.0874] <rbuckton>
+Yeah. The only way I think this could work for user-defined iterators is to opt-in.
+
+[12:52:52.0692] <Richard Gibson>
+I see **HE Shi-Jun** on the queue... is that Hax (JHX)?
+
+[12:55:30.0954] <Mathieu Hofman>
+Only if you trust that no-one kept the myIterator or whatever custom data backing it has
+
+[12:57:36.0058] <ljharb>
+oh, i wasn't here during the CoC update, but regarding the discourse, i've started autoblocking link patterns that the spammers are using. thanks to everyone who's been flagging posts as spam as well, that helps
+
+[12:57:47.0422] <Mathieu Hofman>
+It's all variations of "I pinky swear no one else has agency over the data being iterated"
+
+[12:57:59.0084] <ljharb>
+* btw, i wasn't here during the CoC update, but regarding the discourse, i've started autoblocking link patterns that the spammers are using. thanks to everyone who's been flagging posts as spam as well, that helps
+
+[12:59:42.0709] <Michael Ficarra>
+@mhofman:matrix.org to me, it necessarily requires author opt-in, in which case the author can just use typical encapsulation mechanisms to achieve this goal
+
+[12:59:53.0091] <Michael Ficarra>
+a `transfer` on `Iterator.prototype` doesn't help that
+
+[13:02:32.0522] <Olivier Flückiger>
+I am not sure if we did the proposal any good by advancing it in the current state with a half open queue. I am pretty sure anything that involves invalidating iterator state post-hoc will be blocked by implementers at stage 2. Detaching array buffers is such a nightmare to implement, I do not wanna repeat it.
+
+[13:02:44.0535] <Mathieu Hofman>
+Right, you basically have to trust/known the source implements transfer, and be able to request the transfer from the source through a trusted channel to the source. The AB equivalent is that user code knows by spec AB implements transfer truthfully (by invalidating/detaching other instances), and I can request the transfer through a trusted `ArrayBuffer.prototype.transfer()`
+
+[13:03:04.0572] <Chris de Almeida>
+forwarding you an email.  I have no idea if it's genuine (e.g. they aren't themselves a spammer) but they did go through the trouble to write that email
+
+[13:03:18.0276] <Mathieu Hofman>
+All that works because AB encapsulates the backing buffer
+
+[13:04:58.0546] <Olivier Flückiger>
+Yeah, 10 spec bugs and 100 implementation bugs later it mostly does
+
+[13:05:59.0006] <Michael Ficarra>
+welp, I look forward to the Stage 2 presentation if that day ever comes
+
+[13:06:04.0624] <Michael Ficarra>
+I will either be very impressed or very smug
+
+[13:07:00.0206] <iain>
+Another point to note is that ArrayBuffer transfer, while complicated, happens in one place, while it seems likely that each builtin iterator will require its own work to support transfer.
+
+[13:07:26.0232] <iain>
+("happens in one place" overstates it, but you get what I mean)
+
+[13:12:54.0041] <Mathieu Hofman>
+My anticipation is:
+- each "class" that wants to support transfer semantics needs to implement it itself, with ad-hoc usage. There is nothing the language itself provides to help with this.
+- we come up with some generic move solution, that relevant language and platform objects implement, and that somehow can be opted-in by user defined types (possibly based on some transfer/invalidation of private fields?)
+
+[13:17:16.0272] <Mathieu Hofman>
+But even for the latter one, as the consumer you'd still want to identify the class implementing transfer semantics, so I really don't see how it's fundamentally different than the former.
+
+[13:21:11.0536] <James M Snell>
+I think for intrinsic iterables it's pretty straightforward. For user-implemented ones, the best approach I can see is that it would, at best, be a cooperative protocol... but the iterable protocol already *is* cooperative so maybe that's fine.
+
+[13:22:07.0732] <Mathieu Hofman>
+iterables or iterators ?
+
+[13:22:15.0231] <James M Snell>
+iterables, sorry
+
+[13:22:57.0928] <James M Snell>
+maybe iterators... sorry, distracted doing three things at once. The iterator itself is what is transfered.
+
+[13:23:23.0478] <James M Snell>
+* maybe iterators... sorry, distracted doing three things at once. The iterator itself is what is transfered (the object with `next()`, `return()`, etc)
+
+[13:25:03.0451] <Mathieu Hofman>
+the iterator is a step removed from the iterable source. I'm worried, asking the iterator unless you involve the source (or some trusted iterator base) is not going to give proper assurances
+
+[13:25:54.0422] <Mathieu Hofman>
+at the end of the day, any polymorphic dispatch to the object cannot be trusted to perform an actual transfer
+
+[13:27:13.0120] <James M Snell>
+the iterator protocol is already cooperative.  next(), return(), even `Symbol.iterator`, already have similar lack of assurances. Maybe "transfer" is just the wrong name as it implies an assurance of exclusivity. Maybe there's a better name?
+
+[13:28:23.0537] <Mathieu Hofman>
+Aka you can trust `TrustedThing.transfer(foo)` if `TrustedThing` guarantees it recognizes `foo` and can perform genuine transfer operations on it.
+
+[13:28:56.0827] <Mathieu Hofman>
+Then it's as I implied, mostly a documentation step?
+
+[13:30:01.0002] <James M Snell>
+that or... it's an extension of the iterable protocol
+
+[13:35:54.0325] <James M Snell>
+that is... add `transfer()` (or `move()`) to table 80... "may also implement"....
+
+`"transfer" (or "move") .. a function that returns an iterator object ... the returned object must conform to the iterator object interface. invoking this method notifies the iterator object that the caller wishes to take ownership of the iterator's state..."  ... only as much a guarantee as the existing protocol provides
+
+[13:39:30.0122] <Mathieu Hofman>
+yeah I'm just worried consumers would take this as face value and assume they really have full ownership
+
+[13:40:40.0457] <bakkot>
+yeah I don't really see how "it's an error to pass this something that doesn't correctly implement the transfer method" is much of an improvement over "it's an error to pass this something and then continue consuming it elsewhere"
+
+[13:52:11.0011] <James M Snell>
+I think the difference comes down to who owns the burden. In the current code:
+
+```
+function* gen() { yield 1; yield 2; }
+const g = gen();
+const rs = ReadableStream.from(g);
+```
+
+The burden for doing the right thing falls on whomever holds a reference to `g`.
+
+Under the proposal...
+
+```
+const g = gen();
+const rs = ReadableStream.from(g.transfer());
+```
+
+The burden falls on the implementation of `ReadableStream.from()` and whomever implemented the iterator to do the right thing.
+
+as someone who is more on the side of the implementor of `ReadableStream.from()` and the iterator, I'd prefer the burden to fall on me than whomever is using it.
+
+But by itself, I admit that's not super strong
+
