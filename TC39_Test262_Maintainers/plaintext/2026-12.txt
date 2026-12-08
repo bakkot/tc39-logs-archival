@@ -1,0 +1,26 @@
+2026-12-07
+[05:45:11.0362] <nicolo-ribaudo>
+What's the policy for tests for proposals that are still in Stage 2? We're working on a prototype implementation for AsyncContext and it'd be nice to have the PR merged if possible
+
+[05:45:39.0932] <nicolo-ribaudo>
+It first needs work on our side to be rebased and updated. but I want to check first if not being yet at stage 2.7 is a blocker
+
+[07:25:26.0082] <bakkot>
+I'm not sure if there's a formal policy but my understanding has always been we only land things at stage 2.7. Is there a reason to want it merged, rather than just in PR?
+
+[14:12:09.0149] <nicolo-ribaudo>
+> Is there a reason to want it merged, rather than just in PR?
+
+whatwg wants a prototype implementation of AsyncContext before going to their Stage 3. I still need to figure out exactly how to exactly coordinate stage advancements between the two bodies, but it means we might want to start prototyping this in JS engines during stage 2 already. Having tests merged makes it simpler.
+
+
+2026-12-08
+[21:55:06.0174] <bakkot>
+the main reasons I worry are 1) confusing implementers about the status, and 2) churn
+
+[21:56:37.0285] <bakkot>
+the big implementations are presumably tracking status of these things and so will know that it's not actually ready but there's lots of smaller implementations for which this is less likely to be the case (and not just pure LLM slop, thinking quickjs, graal, etc)
+
+[21:57:13.0154] <bakkot>
+possibly we could resolve this by putting the tests in a different folder or something? but at that point I don't think you're saving much over just having them in a branch
+
