@@ -1,62 +1,50 @@
 2026-10-12
-[06:21:40.0204] <nicolo-ribaudo>
-Are you up for talking about AsyncContext, `error` event on the web, and which context to expose on those events as the "error context"?
+[13:21:40.204] <nicolo-ribaudo>
+Are you up for talking at the next meeting about AsyncContext, `error` event on the web, and which context to expose on those events as the "error context"?
 
-[06:22:19.0991] <nicolo-ribaudo>
-* Are you up for talking at the next meeting about AsyncContext, `error` event on the web, and which context to expose on those events as the "error context"?
-
-[08:04:08.0182] <Chris de Almeida>
+[15:04:08.182] <Chris de Almeida>
 I am not done sorting through hundreds of emails since returning from OoO but we are expecting (hopefully) Walter from GSMA this week, so if that's the case, then this week would be unlikely
 
-[08:06:50.0633] <nicolo-ribaudo>
+[15:06:50.633] <nicolo-ribaudo>
 Ok I'm in no rush, I can do next week or on 3 also
 
 
 2026-10-14
-[10:27:11.0358] <Mathieu Hofman>
+[17:27:11.358] <Mathieu Hofman>
 Sorry I may have killed the meeting?
 
-[10:32:18.0614] <ljharb>
+[17:32:18.614] <ljharb>
 i got here late and was the only one in it - did it end early?
 
-[10:33:00.0525] <Chris de Almeida>
+[17:33:00.525] <Chris de Almeida>
 yes, you probably joined right after
 
 
 2026-10-16
-[02:23:35.0449] <Aki>
+[09:23:35.449] <Aki>
 Would someone who was at the Tokyo plenary be so kind as to write up just a quick summary of the TG3 update in the notes so we can minute the GSMA thing? (and anything else that may have come up)
 
-[02:23:46.0896] <Aki>
+[09:23:46.896] <Aki>
 The notes are super over-due and that's one of the last gaps
 
 
 2026-10-21
-[10:01:53.0780] <Chris de Almeida>
+[17:01:53.780] <Chris de Almeida>
 nicolo-ribaudo: are you around?
 
-[10:03:49.0954] <nicolo-ribaudo>
+[17:03:49.954] <nicolo-ribaudo>
 Oh sorry, I forgot about it and have guests at home 😅
 
 
 2026-10-22
-[21:22:39.0100] <Jack Works>
+[04:22:39.100] <Jack Works>
 hi everyone
 
-[21:22:51.0798] <Jack Works>
+[04:22:51.798] <Jack Works>
 I'm working on the specification of the limited array buffer proposal
-
-[21:23:49.0801] <Jack Works>
-and I planing some API changes, for example `ArrayBuffer.prototype.freeze()` will become `ArrayBuffer.prototype.transferToImmutable()`
-
-[21:58:28.0727] <Jack Works>
-I see "TypedArraySetElement" writes "This operation always appears to succeed, but it has no effect when attempting to write past the end of a TypedArray or to a TypedArray which is backed by a detached ArrayBuffer."
-
-[21:59:13.0775] <Jack Works>
-then what should happen if someone try to write to a immutable typed array? throw error ([[Set]] returns false), or "always appears to succeed"?
 
 
 2026-10-28
-[10:37:12.0714] <nicolo-ribaudo>
+[17:37:12.714] <nicolo-ribaudo>
 Hey I'd like to retract this from the agenda. Upon further discussion we don't actually have the proposal change I was expecting 
 

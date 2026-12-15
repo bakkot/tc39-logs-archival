@@ -1,10 +1,10 @@
 2026-09-01
-[14:35:03.0258] <ljharb>
+[21:35:03.258] <ljharb>
 exactly, same
 
 
 2026-09-05
-[17:49:04.0708] <James M Snell>
+[00:49:04.708] <James M Snell>
 Wanted to get some opinions on some far-too-common promise patterns to see if folks might consider them worth addressing. Both minor but exceedingly common.
 
 1. The evil terrible empty catch handler... `promise.catch(() => {})` ... done to suppress unhandled rejections when we don't actually care about rejections on those promises. Several web standard specs specifically indicate that rejections on certain promises should be marked as handled and V8 and other engines have native ways of marking these, but in JS all we have is adding the catch handler... which ends up creating another promise... 
@@ -21,86 +21,74 @@ await Promise.never();  // or maybe even Promise.never as a singleton that never
 
 Both quite simple but useful
 
-[18:53:53.0739] <bakkot>
+[01:53:53.739] <bakkot>
 Seems a shame engines can't just optimize the specific `.catch` pattern but yeah something like that seems useful
 
-[18:54:20.0019] <bakkot>
+[01:54:20.019] <bakkot>
 much less sure about the never-resolving promise thing, that has never come up in my experience though mine is not necessary representative
 
-[19:32:27.0206] <arai>
+[02:32:27.206] <arai>
 I use the never resolving promise pattern quite often while debugging automated test cases, in order to pause the execution and investigate the state.  for this case, it might make more sense to provide the feature in the test harness tho
 
-[20:00:16.0374] <James M Snell>
+[03:00:16.374] <James M Snell>
 Yeah, comes up nearly exclusively in tests (the never resolving promise). That one probably isn't worth doing anything with because of that... 
 
-[20:00:36.0191] <James M Snell>
+[03:00:36.191] <James M Snell>
 but the empty `catch(() => {})` comes up WAY too often
 
-[22:33:12.0034] <ljharb>
+[05:33:12.034] <ljharb>
 i mean, unhandled rejections are a normal part of the language, and it really sucks that both the web and node turn that into a failure mode
 
-[22:33:31.0951] <ljharb>
+[05:33:31.951] <ljharb>
 imo that's the reason it comes up, because implementations introduced an artificial/unnecessary failure mode
 
-[23:25:02.0375] <eemeli>
+[06:25:02.375] <eemeli>
 Why not allow for an argument-less `.catch()` instead of adding a new method?
 
-[23:48:51.0656] <Ashley Claymore>
+[06:48:51.656] <Ashley Claymore>
 Because that would still create a new promise 
 
-[23:54:21.0186] <Zb Tenerowicz (ZTZ/naugtur)>
+[06:54:21.186] <Zb Tenerowicz (ZTZ/naugtur)>
 Not if argument-less catch returned void. But it feels like a footgun 
 
-[23:58:19.0285] <Ashley Claymore>
+[06:58:19.285] <Ashley Claymore>
 Yeah I don't think we'd want to overload the return type like that 
 
-[06:10:41.0734] <James M Snell>
+[13:10:41.734] <James M Snell>
 Yeah, a polymorphic return would make me even more sad than an empty catch handler
 
-[11:45:48.0768] <Zb Tenerowicz (ZTZ/naugtur)>
+[18:45:48.768] <Zb Tenerowicz (ZTZ/naugtur)>
 I like the Promise.never singleton
 promise.ignore() would be my naming choice instead of markAsHandled
 
-[11:54:22.0902] <bakkot>
+[18:54:22.902] <bakkot>
 Ignore kind of implies no handlers will be invoked, to me
 
-[11:56:23.0701] <James M Snell>
-A nice quality of Promise.never is that the impl can be optimized to not retain any reactions. Promise.never.then(fn) can be a co-op that does not retain fn at all. 
+[18:56:23.701] <James M Snell>
+A nice quality of Promise.never is that the impl can be optimized to not retain any reactions. Promise.never.then(fn) can be a no-op that does not retain fn at all. 
 
-[11:56:38.0669] <James M Snell>
-* A nice quality of Promise.never is that the impl can be optimized to not retain any reactions. Promise.never.then(fn) can be a no-op that does not retain fn at all. 
-
-[12:30:09.0244] <rbuckton>
+[19:30:09.244] <rbuckton>
 I am reminded that some promise implementations that predated native promises had a `.done(onfulfilled, onrejected)` method that had no return value.
 
-[12:45:33.0553] <bakkot>
+[19:45:33.553] <bakkot>
 from what I can tell spidermonkey at least is capable of not allocating a result when it is syntactically known not to be used, e.g. https://searchfox.org/firefox-main/source/js/src/builtin/Array.cpp#3440-3442
 
-[12:46:15.0220] <bakkot>
+[19:46:15.220] <bakkot>
 I don't know if it does this for `.then`/`.catch` but I don't see any reason why it couldn't
 
-[12:46:45.0620] <bakkot>
+[19:46:45.620] <bakkot>
 though I guess the unhandled rejection handler makes that tricky, hm
 
-[12:48:23.0781] <bakkot>
+[19:48:23.781] <bakkot>
 actually it looks like they do: https://searchfox.org/firefox-main/rev/0271096efe3ea9e8c9a5479f26774f1842ef0585/js/src/builtin/Promise.cpp#7358
 
-[12:49:28.0743] <bakkot>
+[19:49:28.743] <bakkot>
 oh and they just materialize a promise on the fly for the unhandled rejection handler if it was optimized out, very nice https://searchfox.org/firefox-main/rev/0271096efe3ea9e8c9a5479f26774f1842ef0585/js/src/builtin/Promise.cpp#4100-4107
 
 
 2026-09-08
-[23:39:04.0390] <Riki (SIE 🇯🇵 Coordinator)>
+[06:39:04.390] <Riki (SIE 🇯🇵 Coordinator)>
 Hi all! Riki from Sony Interactive Entertainment here 👋 🇯🇵
-
-We’re excited to welcome TC39 back to Japan in about 3 weeks!
-
-Just a friendly reminder to fill out the [In-Person Registration Form](https://forms.gle/PwJ5b6NUTqkjaiBn9) if you’re planning to attend in person. **Registration is a MUST**, and there may be some very serious consequences™ if you show up on the day without letting us know 👹
-
-Looking forward to seeing everyone in Japan ♥️
-
-[23:40:25.0661] <Riki (SIE 🇯🇵 Coordinator)>
-* Hi all! Riki from Sony Interactive Entertainment here 👋 🇯🇵
 
 We’re excited to welcome TC39 back to Japan in about 3 weeks!
 
@@ -110,112 +98,103 @@ Just a friendly reminder to fill out the [In-Person Registration Form](https://f
 
 Looking forward to seeing everyone in Japan ♥️
 
-[07:53:06.0018] <peetk>
+[14:53:06.018] <peetk>
 how about `.suppress()`
 
-[10:15:33.0514] <James M Snell>
+[17:15:33.514] <James M Snell>
 suppress does not come across as meaningful to me. "unhandled" is common terminology for promise rejections, making "mark as handled" fairly intuitive
 
-[13:58:19.0009] <Zb Tenerowicz (ZTZ/naugtur)>
-How about p.handle() defined as a then with two optional args and  a void return value. Calls the eight callback if present to handle, disregards its return value and doesn't create a new promise 
+[20:58:19.009] <Zb Tenerowicz (ZTZ/naugtur)>
+How about p.handle() defined as a then with two optional args and a void return value. Calls the right callback if present to handle, disregards its return value and doesn't create a new promise 
 
-[13:58:51.0904] <Zb Tenerowicz (ZTZ/naugtur)>
-* How about p.handle() defined as a then with two optional args and a void return value. Calls the right callback if present to handle, disregards its return value and doesn't create a new promise 
-
-[14:38:41.0253] <James M Snell>
+[21:38:41.253] <James M Snell>
 I guess I'm just not sure why it's necessary to re-architect a simple approach that already exists 
 
-[14:40:05.0162] <James M Snell>
+[21:40:05.162] <James M Snell>
 it's really literally just putting a wrapper around an existing embedder function that is already called "MarkAsHandled" https://v8docs.nodesource.com/node-25.0/d3/d8f/classv8_1_1_promise.html#a797ac702cb8e94a7bf117e9d3eeb55bc
 
-[15:03:47.0174] <bakkot>
+[22:03:47.174] <bakkot>
 Embedder functions are generally made for convenience of a particular engine with very little thought given to their design, and are also not exposed to 99.99%+ of users.
 
-[15:04:46.0146] <bakkot>
+[22:04:46.146] <bakkot>
 It's certainly possible for an such a thing to have landed on a good design, but there's not much reason to take them as precedent except insofar that they establish a thing is possible
 
-[15:11:55.0935] <James M Snell>
+[22:11:55.935] <James M Snell>
 Yeah I know :-) I'm just not seeing any argument that convinces me that it's not a good design? If that make sense? Like I'm seeing bike shedding but no explanation why the current approach is not ideal. 
 
-[15:17:08.0337] <ljharb>
+[22:17:08.337] <ljharb>
 i mean the current approach isn't ideal because the current reality isn't ideal. unhandled rejections are supposed to be fine.
 
-[15:19:49.0522] <James M Snell>
+[22:19:49.522] <James M Snell>
 Well, yeah.. ;-) ... accounting for that however
 
-[15:23:04.0872] <bakkot>
+[22:23:04.872] <bakkot>
 whenever there's a proposal I think it makes sense to have a period of tossing out random related ideas before settling on a design even if there is nothing particularly wrong with the original proposal, because maybe there's something better
 
-[15:23:17.0855] <bakkot>
+[22:23:17.855] <bakkot>
 but you have to actually spend a while playing with possibilities to know this
 
-[15:23:33.0126] <James M Snell>
+[22:23:33.126] <James M Snell>
 Fair
 
-[15:27:05.0012] <James M Snell>
-Let's not worry then what we call it or what the shape exactly is. Not discounting @ljharb's comments there about the situation being unfortunate, do we think there's enough of a motivation here for me to bring a Stage 1 proposal? 
+[22:27:05.012] <James M Snell>
+Let's not worry then what we call it or what the shape exactly is. Not discounting @ljharb's comments there about the situation being unfortunate, do we think there's enough of a motivation here for me to bring/ask for a Stage 1 proposal? 
 
-[15:28:09.0243] <James M Snell>
-* Let's not worry then what we call it or what the shape exactly is. Not discounting @ljharb's comments there about the situation being unfortunate, do we think there's enough of a motivation here for me to bring/ask for a Stage 1 proposal? 
+[22:28:39.500] <ljharb>
+the only (concrete) benefit over `.catch(() => {})` is that a noop isn't needed?
 
-[15:28:39.0500] <ljharb>
-the only benefit over `.catch(() => {})` is that a noop isn't needed?
-
-[15:30:23.0600] <ljharb>
-* the only (concrete) benefit over `.catch(() => {})` is that a noop isn't needed?
-
-[15:31:10.0316] <James M Snell>
+[22:31:10.316] <James M Snell>
 No no-op function, no new returned promise. There's also the consideration that await p.catch(()=>{}) does not propagate the rejection to the await. But markAsHandled(p); await p; does propagate to the await still
 
-[15:31:56.0905] <James M Snell>
+[22:31:56.905] <James M Snell>
 Sure you could p.catch(...); await p; but the small footgun is still there
 
-[15:33:41.0218] <James M Snell>
+[22:33:41.218] <James M Snell>
 That's super minor but just illustrates that the whole motivation would be avoiding small footguns. They can be worked around already. This is why I'm just asking the question about whether there's enough motivation to even bring it
 
 
 2026-09-11
-[01:04:43.0759] <Rob Palmer>
+[08:04:43.759] <Rob Palmer>
 Olivier Flückiger: Hello! I see [the V8 bug declaring let/const to be slower than var](https://issues.chromium.org/issues/42203665) has been closed.  Does this mean you believe they now have performance parity?
 
 (This is a perf issue Shu previously brought to the committee when he worked on V8)
 
+    [thread: 5 messages, see threads/2026-09-11-01.txt]
+
 
 2026-09-14
-[00:51:12.0800] <nicolo-ribaudo>
+[07:51:12.800] <nicolo-ribaudo>
 shu / keith_miller The Safari 27 release notes mention that it includes support for the BigInt Math proposal, which is at stage 1. Is that intentional?
 
-[08:14:44.0130] <Chris de Almeida>
-reminder: the deadline for registering for in-person attendance at the Tokyo plenary is tomorrow
+    [thread: 1 message, see threads/2026-09-14-01.txt]
 
-[16:28:13.0483] <keith_miller>
-Probably a mistake in the notes. The code defaults the option to false
+[15:14:44.130] <Chris de Almeida>
+reminder: the deadline for registering for in-person attendance at the Tokyo plenary is tomorrow
 
 
 2026-09-15
-[12:10:37.0614] <bakkot>
+[19:10:37.614] <bakkot>
 just over three days left to get things on the agenda and the meeting still has seven spare hours of capacity, if other people don't start adding stuff I'm going to subject all of you to seven hours of me talking about concurrency
 
 
 2026-09-16
-[18:13:32.0017] <Riki (SIE 🇯🇵 Coordinator)>
+[01:13:32.017] <Riki (SIE 🇯🇵 Coordinator)>
 Final reminder! [In-Person Registration Form](https://forms.gle/PwJ5b6NUTqkjaiBn9) closes in about 3 hours ⌛️
 
-[20:59:44.0301] <ljharb>
-i feel confident i filled it out already, but every reminder makes me doubt myself 
+    [thread: 1 message, see threads/2026-09-16-01.txt]
 
-[14:30:54.0885] <bakkot>
+[21:30:54.885] <bakkot>
 rbuckton: sorry for the delay on getting https://github.com/tc39/test262/pull/4975 reviewed; I've finally done so. if you address comments and I have not reviewed again within a week ping me and I'll get to it
 
 
 2026-09-18
-[13:22:38.0667] <Aki>
+[20:22:38.667] <Aki>
 Is the normative reference to RFC 8259 in ECMA-404 problematically recursive? or totally normal and I need to stop overthinkig it?
 
-[13:27:19.0954] <nicolo-ribaudo>
+[20:27:19.954] <nicolo-ribaudo>
 Til nobody defines JSON and everybody just assumes somebody else is doing it
 
-[13:47:33.0025] <Richard Gibson>
+[20:47:33.025] <Richard Gibson>
 it's fine; they're cross-synchronized
 
 https://tc39.es/ecma404/#sec-normative-references
@@ -228,179 +207,165 @@ https://www.rfc-editor.org/info/rfc8259/#section-1.2
 > …
 > If there is a difference found between them, ECMA and the IETF will work together to update both documents.
 
-[13:48:24.0618] <Aki>
+[20:48:24.618] <Aki>
 huh
 
-[13:56:04.0446] <Aki>
+[20:56:04.446] <Aki>
 shouldn't that be in a note?
 
-[13:56:41.0035] <Richard Gibson>
+[20:56:41.035] <Richard Gibson>
 I don't think so; it really is normative in both directions
 
-[13:57:54.0814] <Aki>
+[20:57:54.814] <Aki>
 i just mean the explanatory text
 
-[13:58:03.0926] <Aki>
+[20:58:03.926] <Aki>
 the normative reference itself is fine
 
 
 2026-09-21
-[07:24:10.0098] <Olivier Flückiger>
-There are certainly still cases where it can be slower than var. It's not an actively worked on area right now and it's certainly not as bad as it might have been when the issue was initially created.
+    [2 new messages in thread from 2026-09-11, see threads/2026-09-11-01.txt]
 
-[07:51:42.0155] <nicolo-ribaudo>
+[14:51:42.155] <nicolo-ribaudo>
 WHATWG is working on an AI policy: https://github.com/whatwg/sg/pull/285
-
-[08:02:47.0167] <Olivier Flückiger>
-That was a convoluted way of saying that indeed most of the perf diff is gone :)
 
 
 2026-09-22
-[17:15:53.0131] <Michael Ficarra>
+[00:15:53.131] <Michael Ficarra>
 does anyone know who the assigned reviewers for the Stage 2.7 (formerly Stage 3) decorator metadata proposal were?
 
-[17:16:31.0409] <Michael Ficarra>
+[00:16:31.409] <Michael Ficarra>
 from the notes, it sounds like we may have skipped that part of the process for this proposal: https://github.com/tc39/notes/blob/HEAD/meetings/2023-05/may-18.md#decorator-metadata-final-spec-text-review-for-stage-3
 
-[17:16:47.0145] <Michael Ficarra>
+[00:16:47.145] <Michael Ficarra>
 @bakkot:matrix.org ^
 
-[19:52:18.0440] <bakkot>
+[02:52:18.440] <bakkot>
 I could not have told you that I was the one to present that
 
-[20:29:34.0234] <Michael Ficarra>
+[03:29:34.234] <Michael Ficarra>
 it was only 3 years ago!
 
-[00:22:22.0992] <Rob Palmer>
-Thank you for the update. I'm glad we now have most of the performance.
+    [3 new messages in thread from 2026-09-11, see threads/2026-09-11-01.txt]
 
-[00:23:47.0785] <Rob Palmer>
-I wonder if this will be sufficient to convince build tools to avoid downleveling by default.
-
-[01:08:21.0260] <Olivier Flückiger>
-Good question. If you do find cases where the performance degrades unacceptably we'd certainly have a look.
-
-[08:53:32.0408] <Chris de Almeida>
+[15:53:32.408] <Chris de Almeida>
 before the split from decorators, reviewers were RGN, SYG, JHD, LEO
 
 it doesn't look like any reviewers were assigned when it split off, and as the notes says:
 
 > - The spec text is written and reviewed by one editor, KG.
 
-[08:55:06.0930] <Chris de Almeida>
+[15:55:06.930] <Chris de Almeida>
 so I think you're right that we missed that step in the process, especially as there were changes made to the spec after, and/or as part of, the split
 
-[09:04:37.0006] <Michael Ficarra>
+[16:04:37.006] <Michael Ficarra>
 I'm not necessarily saying we need to go back and do the proper reviews, I'm just trying to clean up historical data and wanted to know whether I should document that proposal as never having had 2.7 reviewers
 
-[09:10:26.0959] <Chris de Almeida>
+[16:10:26.959] <Chris de Almeida>
 my 2 cents: document reality.  it had stage 2 reviewers as part of the original proposal, but not when it split off. so I think it's less accurate to say that it never had reviewers (and similarly would not be accurate to state without qualification that it did)
 
-[09:15:30.0616] <Michael Ficarra>
+[16:15:30.616] <Michael Ficarra>
 that kind of nuance is a little hard to encode in a structured data format
 
-[09:16:01.0450] <Michael Ficarra>
+[16:16:01.450] <Michael Ficarra>
 in my current model, proposals have a list of 2.7 reviewers, and I can either use the pre-split assigned reviewers for the list in this case or leave it empty
 
-[09:16:11.0643] <Michael Ficarra>
+[16:16:11.643] <Michael Ficarra>
 or you could argue that we should find a way to encode that nuance
 
-[09:17:43.0303] <Chris de Almeida>
+[16:17:43.303] <Chris de Almeida>
 not sure it's worth bending over backwards to encode that nuance.  if I had to pick, I would put the original reviewers if, as I suspect, it is more likely than not, that they had reviewed that spec text in an earlier form
 
-[09:45:38.0891] <Michael Ficarra>
+[16:45:38.891] <Michael Ficarra>
 done: https://github.com/tc39/data/pull/2/changes/71a6eadd6df45e997ec50d2cee5e8537008604cc
 
 
 2026-09-23
-[09:23:16.0361] <Olivier Flückiger>
+[16:23:16.361] <Olivier Flückiger>
 guybedford: The ESM phase imports agenda item is broken. The second PR links to the first one. It therefore slipped our internal discussions and I might not have a review ready, which I think in this case is really needed.
 
-[10:08:30.0463] <guybedford>
+[17:08:30.463] <guybedford>
 Thanks for letting me know, I've fixed up the link
 
 
 2026-09-25
-[09:40:50.0159] <Chris de Almeida>
+[16:40:50.159] <Chris de Almeida>
 draft schedule is up:  https://github.com/tc39/Reflector/issues/586
 
-[09:44:53.0421] <Chris de Almeida>
+[16:44:53.421] <Chris de Almeida>
 who is presenting the ECMA-404 topic next week?
 
-[10:49:43.0447] <James M Snell>
-question about 2027 plenary dates... would there be any conflict if NodeConf.eu 2027 was on Sept 13-14-15 next year?
+[17:49:43.447] <James M Snell>
+question about 2027 plenary dates... would there be any conflict if NodeConf.eu 2027 was on Sept 13-14-15 next year? /cc Chris de Almeida 
 
-[10:49:51.0307] <James M Snell>
-* question about 2027 plenary dates... would there be any conflict if NodeConf.eu 2027 was on Sept 13-14-15 next year? /cc Chris de Almeida 
-
-[10:50:17.0504] <James M Snell>
+[17:50:17.504] <James M Snell>
 trying to plan ahead better and avoid another conflict like this year
 
-[10:53:54.0635] <Chris de Almeida>
+[17:53:54.635] <Chris de Almeida>
 most likely you will be safe for those dates -- our meeting around that time will be A. remote only and B. the week of the 27th, though there is a possibility of that being an in-person meeting.  (but it is still 2 weeks after the dates you just mentioned)
 
-[10:54:23.0401] <Chris de Almeida>
+[17:54:23.401] <Chris de Almeida>
 we will be announcing 2027 dates officially Soon™️
 
-[11:18:56.0726] <James M Snell>
+[18:18:56.726] <James M Snell>
 perfect, ok
 
 
 2026-09-28
-[23:25:38.0444] <rkirsling>
+[06:25:38.444] <rkirsling>
 fitting that they're "not found"
 
-[23:45:25.0023] <Chris de Almeida>
+[06:45:25.023] <Chris de Almeida>
 peetk? 
 
-[00:56:22.0639] <peetk>
+[07:56:22.639] <peetk>
 are you asking me about the ecma-404 topic? i was under the impression chipmorningstar would present it? or possibly Richard Gibson ?
 
-[03:54:37.0204] <Chris de Almeida>
+[10:54:37.204] <Chris de Almeida>
 Aki: 
 
-[04:40:36.0772] <Aki>
+[11:40:36.772] <Aki>
 😍😍😍
 
 
 2026-09-29
-[17:50:50.0608] <Rob Palmer>
+[00:50:50.608] <Rob Palmer>
 Good morning, all!
 
-[17:53:50.0243] <Rob Palmer>
+[00:53:50.243] <Rob Palmer>
 We're kicking off the meeting in 7 mins!
 
-[17:54:19.0063] <Rob Palmer>
+[00:54:19.063] <Rob Palmer>
 Could anyone dialling in one teams give us feedback on the AV?
 
-[18:01:00.0073] <Rob Palmer>
+[01:01:00.073] <Rob Palmer>
 We believe AV is all good
 
-[18:09:58.0221] <Justin Ridgewell>
+[01:09:58.221] <Justin Ridgewell>
 We really have to change my image in these slides.
 
-[18:21:58.0507] <ljharb>
+[01:21:58.507] <ljharb>
 JS already has a logo, we should use it
 
-[18:24:04.0539] <Michael Ficarra>
+[01:24:04.539] <Michael Ficarra>
 as a picture for Justin?
 
-[18:40:40.0067] <bakkot>
+[01:40:40.067] <bakkot>
 why is iana un-deprecating timezones?
 
-[18:40:52.0712] <rkirsling>
+[01:40:52.712] <rkirsling>
 I too would like to know
 
-[18:41:49.0746] <rkirsling>
+[01:41:49.746] <rkirsling>
 does this make this the Hell Freezes Over meeting
 
-[18:41:53.0643] <Chris de Almeida>
+[01:41:53.643] <Chris de Almeida>
 THE PEOPLE YEARN FOR AN UPDATED ECMA-404 SPEC
 
-[18:41:55.0048] <Richard Gibson>
+[01:41:55.048] <Richard Gibson>
 it's the question on everyone's mind
 
-[18:42:04.0191] <Andrew Paprocki>
+[01:42:04.191] <Andrew Paprocki>
      The backward-compatibility names EST5EDT, CST6CDT, MST7MDT, and
      PST8PDT now conform better to POSIX.  For example, EST5EDT now
      always uses the abbreviation "EST" for standard time (now always 5
@@ -413,237 +378,172 @@ it's the question on everyone's mind
      only timestamps before 1966-10-30 at 01:00 standard time.
 
 
-[18:42:19.0827] <Michael Ficarra>
+[01:42:19.827] <Michael Ficarra>
 well we are discussing PTCs again, so definitely yes
 
-[18:42:22.0894] <ljharb>
+[01:42:22.894] <ljharb>
 the intl enumeration is just strings?
 
-[18:42:26.0186] <Richard Gibson>
+[01:42:26.186] <Richard Gibson>
 now introducing Crystal JSON™️
 
-[18:43:06.0071] <Andrew Paprocki>
+[01:43:06.071] <Andrew Paprocki>
 They make these pedantic changes and cause untold hours of agony as issues spread through downstream packages
 
-[18:43:22.0873] <Andrew Paprocki>
+[01:43:22.873] <Andrew Paprocki>
 Can't tell you the number of hours wasted already on 2026d
 
-[18:48:14.0125] <Rob Palmer>
+[01:48:14.125] <Rob Palmer>
 Jarred Sumner is [experimenting](https://x.com/jarredsumner/status/2104739495895781679) with AOT JS citing performance, memory, user benefits at the expense of binary payload size.
 
-[18:49:12.0894] <Michael Ficarra>
+[01:49:12.894] <Michael Ficarra>
 @robpalme:matrix.org my exasperation was that the microphones also take forever to turn on
 
-[18:50:33.0497] <Chris de Almeida>
+[01:50:33.497] <Chris de Almeida>
 deferred power evaluation
 
-[18:52:13.0876] <rkirsling>
+[01:52:13.876] <rkirsling>
 just gotta take a quick beat
 
-[18:52:17.0730] <rkirsling>
-and ONE
+[01:52:17.730] <rkirsling>
+"and ONE"
 
-[18:52:28.0998] <rkirsling>
-* "and ONE"
-
-[18:55:51.0185] <Andrew Paprocki>
+[01:55:51.185] <Andrew Paprocki>
 amplification dead zone
 
-[19:11:16.0852] <Ashley Claymore>
+[02:11:16.852] <Ashley Claymore>
 +1 keith_miller could you say more about why transfer AB is considered deprecated? (Just curious)
 
-[19:13:24.0678] <keith_miller>
+[02:13:24.678] <keith_miller>
 When a page transfers ArrayBuffers it causes all(?) engines to perform worse because every access has to validate the buffer isn't detached
 
-[19:13:45.0705] <keith_miller>
+    [thread: 15 messages, see threads/2026-09-29-01.txt]
+
+[02:13:45.705] <keith_miller>
 This is independent of which buffer is detached
 
-[19:14:23.0686] <Olivier Flückiger>
-We can now detach buffers without the protector.
-
-[19:14:40.0797] <Olivier Flückiger>
-If you only have a single typedarray on top of it.
-
-[19:14:46.0649] <Ashley Claymore>
+[02:14:46.649] <Ashley Claymore>
 Would you suggest SharedArrayBuffers instead?
 
-[19:15:13.0936] <rkirsling>
+[02:15:13.936] <rkirsling>
 this bug involves a head-spinning combination of constructs for me 😂 (spoken as someone who's never used the Atomics API)
 
-[19:15:31.0195] <keith_miller>
-How do you know they don't alias the view somewhere?
-
-[19:15:39.0626] <keith_miller>
-Or do you mean ArrayBuffer with no attached views?
-
-[19:15:58.0403] <Olivier Flückiger>
-buffer with strictly less than 2 views attached
-
-[19:16:57.0765] <Olivier Flückiger>
-Basically we keep a back-ref to the views with is: `None | One(view) | Many`
-
-[19:17:31.0800] <Olivier Flückiger>
-If it's just one view we can mark just that one as detached without firing the global protector.
-
-[19:18:54.0156] <rkirsling>
+[02:18:54.156] <rkirsling>
 (sorry I read it more slowly and get it now)
 
-[19:23:52.0031] <Richard Gibson>
+[02:23:52.031] <Richard Gibson>
 thanks; it is so difficult to accurately describe the scenario in prose
 
-[19:25:54.0123] <keith_miller>
-I think you're running in our state that's when the protector fired.
-
-[19:27:34.0412] <keith_miller>
-We assume the length is constant (for non-growable buffers anyway), which is what the protector protects
-
-[19:27:50.0528] <keith_miller>
-* We assume the length is constant (for non-resizeable buffers anyway), which is what the protector protects
-
-[19:29:11.0223] <Olivier Flückiger>
-yes, same.
-
-[19:30:22.0761] <keith_miller>
-How do you do the increment without a length check?
-```js
-  for (let i = 0; i < view.length; ++i) {
-      if (i == 100)
-         view.transfer()
-      view[i]++;
-  }
-```
-
-[19:30:37.0309] <keith_miller>
-JSC emits no length check
-
-[19:30:39.0256] <Olivier Flückiger>
-the typed array itself changed to a special detached typed array map
-
-[19:30:52.0790] <Olivier Flückiger>
-so we deopt once you detach
-
-[19:30:55.0785] <rkirsling>
+[02:30:55.785] <rkirsling>
 wild getting to this right in the first morning
 
-[19:31:02.0612] <Olivier Flückiger>
-but by a type assumption, not by a global protector
-
-[19:33:15.0697] <Ashley Claymore>
+[02:33:15.697] <Ashley Claymore>
 Only a 1 line change
 
-[19:35:47.0250] <Jesse (🇯🇵)>
+[02:35:47.250] <Jesse (🇯🇵)>
 the best kind of change
 
-[19:38:18.0362] <bakkot>
+[02:38:18.362] <bakkot>
 it is true that PTC being in the spec has caused some of the people writing new engines to add PTC, and I think that's good
 
-[19:38:32.0993] <rkirsling>
+[02:38:32.993] <rkirsling>
 it's hard to jump in with this but I feel like the argument can be made that even under the current process, this would be a case of "getting stuck upon implementer feedback"
 
-[19:39:27.0480] <rkirsling>
+[02:39:27.480] <rkirsling>
 it actually surprises me that none of the other engines in eshost have though 🤔
 
-[19:39:44.0306] <Justin Ridgewell>
-We hear Mark
+[02:39:44.306] <Justin Ridgewell>
+I hear Mark
 
-[19:40:00.0417] <Justin Ridgewell>
-* I hear Mark
-
-[19:40:01.0919] <ljharb>
+[02:40:01.919] <ljharb>
 what would be the benefit of adding it if very little code is written to support it _because_ it's not usable on every browser?
 
-[19:44:00.0785] <Michael Ficarra>
+[02:44:00.785] <Michael Ficarra>
 this is true, but to be fair I have also witnessed someone working on a compiler that targets JavaScript assuming that JS had PTCs, only to find out much too late that it wasn't actually the case, which is really unfortunate
 
-[19:44:54.0720] <bakkot>
+[02:44:54.720] <bakkot>
 oh yeah that sucks
 
-[19:45:25.0345] <Michael Ficarra>
+[02:45:25.345] <Michael Ficarra>
 (I still support keeping them in the spec)
 
-[19:49:36.0578] <Ashley Claymore>
+[02:49:36.578] <Ashley Claymore>
 https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model#tail_calls does mention the browser compat
 
-[19:52:56.0459] <Ashley Claymore>
+[02:52:56.459] <Ashley Claymore>
 I'd like to hear from more implementers in this discussion if possible :D
 
-[20:00:22.0800] <Michael Ficarra>
+[03:00:22.800] <Michael Ficarra>
 those 2016 objections had very good responses from MLS, and it's a shame we did not get to hear them as well
 
-[20:01:49.0096] <Chris de Almeida>
+[03:01:49.096] <Chris de Almeida>
 fair but I was only answering the query about why they didn't implement
 
-[21:05:47.0842] <rkirsling>
+[04:05:47.842] <rkirsling>
 runtime SyntaxError is so gross
 
-[21:07:20.0273] <ljharb>
-imo it's perfect when it's about invalid syntax :-) it's not "JavaScriptSyntaxError", so it can apply to anything
-
-[21:07:40.0130] <ljharb>
-* imo it's perfect when it's about invalid syntax :-)it's not "JavaScriptSyntaxError", so it can apply to anything
-
-[21:07:43.0450] <ljharb>
-* imo it's perfect when it's about invalid syntax :-)
+[04:07:20.273] <ljharb>
+imo it's perfect when it's about invalid syntax :-)
 it's not "JavaScriptSyntaxError", so it can apply to anything
 
-[21:11:13.0681] <Chris de Almeida>
+[04:11:13.681] <Chris de Almeida>
 really gotta admire the thoughtfulness on even little things from our Sony hosts  🙌
 
-[21:12:33.0658] <Richard Gibson>
+[04:12:33.658] <Richard Gibson>
 for reference, it shows up in places like `JSON.parse("x")` and `BigInt("x")`
 
-[21:13:49.0629] <Ashley Claymore>
+[04:13:49.629] <Ashley Claymore>
 and `new Function` :D
 
-[21:14:29.0133] <rkirsling>
+[04:14:29.133] <rkirsling>
 yeah eval was the main case I was prepared to view as an exception
 
-[21:14:54.0369] <rkirsling>
+[04:14:54.369] <rkirsling>
 I guess JSON.parse makes sense too...at which point I guess you can make the case for any parse error
 
-[21:15:01.0880] <rkirsling>
+[04:15:01.880] <rkirsling>
 but I guess I wish we had a ParseError
 
-[21:15:03.0846] <bakkot>
+[04:15:03.846] <bakkot>
 but not `decodeURIComponent("%")`! for some reason
 
-[21:15:34.0360] <ljharb>
+[04:15:34.360] <ljharb>
 tbh there's a lot of subtypes it would be nice to have that would make way more sense than whatever error type an arbitrary step usually throws
 
-[21:15:37.0130] <Michael Ficarra>
+[04:15:37.130] <Michael Ficarra>
 btw I do not share @ljharb:matrix.org's opinion that these things are "the right type", as JS is unityped, so no value is a wrong type
 
-[21:15:46.0306] <Jesse (🇯🇵)>
+[04:15:46.306] <Jesse (🇯🇵)>
 did we forget RefernceError?
 
-[21:15:48.0672] <Michael Ficarra>
+[04:15:48.672] <Michael Ficarra>
 I didn't think it was worth spending plenary time on though
 
-[21:15:58.0799] <ljharb>
+[04:15:58.799] <ljharb>
 `typeof` exists, JS doesn't just have one type
 
-[21:16:03.0670] <ljharb>
+[04:16:03.670] <ljharb>
 by any definition of "type"
 
-[21:16:16.0828] <Lea Verou>
+[04:16:16.828] <Lea Verou>
 Also `RegExp()`
 
-[21:16:42.0232] <rkirsling>
+[04:16:42.232] <rkirsling>
 typeof is just "which branch of the variant / tagged union are we in" though
 
-[21:16:58.0349] <bakkot>
+[04:16:58.349] <bakkot>
 ... apparently HTML actually throws DOMExceptions whose `.name` is SyntaxError, but throws real TypeErrors, for some unimaginable reason
 
-[21:17:09.0704] <ljharb>
+[04:17:09.704] <ljharb>
 JS values aren't a tagged union, so i'm confused by this
 
-[21:17:12.0424] <bakkot>
+[04:17:12.424] <bakkot>
 `try { (new CustomElementRegistry() ).define(' ', function(){}) } catch (e) { e instanceof SyntaxError } // false`
 
-[21:18:16.0116] <rkirsling>
+[04:18:16.116] <rkirsling>
 I'll let Michael come up with a more satisfying phrasing then :p
 
-[21:18:49.0109] <bakkot>
+[04:18:49.109] <bakkot>
 ok, from webIDL:
 
 > A simple exception is identified by one of the following types:
@@ -654,923 +554,661 @@ ok, from webIDL:
 > URIError
 > These correspond to all of the JavaScript error objects (apart from SyntaxError and Error, which are deliberately omitted as they are reserved for use by the JavaScript parser and by authors, respectively).
 
-[21:19:35.0305] <bakkot>
+[04:19:35.305] <bakkot>
 (of course this is missing AggregateError and SuppressedError but those are kind of special)
 
-[21:20:27.0794] <peetk>
+[04:20:27.794] <peetk>
 from the perspective of implementations they are
 
-[21:20:45.0260] <Michael Ficarra>
+[04:20:45.260] <Michael Ficarra>
 I can almost guarnatee you that implementations are using a uniform representation
 
-[21:20:46.0191] <ljharb>
-they certainly might be. but that's irrelevant to JS practitioners
+[04:20:46.191] <ljharb>
+they certainly might be. but that's irrelevant to JS practitioners, it's just an implementation detail
 
-[21:20:55.0195] <ljharb>
-* they certainly might be. but that's irrelevant to JS practitioners, it's just an implementation detail
-
-[21:21:11.0262] <Lea Verou>
+[04:21:11.262] <Lea Verou>
 `DOMException` is such an abomination, I wish we could kill it with 🔥 😕
 
-[21:21:19.0787] <Michael Ficarra>
+[04:21:19.787] <Michael Ficarra>
 they only due that because the language doesn't treat those as distinct classes of values
 
-[21:22:13.0267] <rbuckton>
-A TypeError is for when the incoming value does not belong to the category of input types (category theory), like passing in a string when a number is expected, or a method for one class being called with another class instance. RangeError is usually reserved for something that is outside of a range of a set of unit values (strings, numbers, etc.)
+[04:22:13.267] <rbuckton>
+A TypeError is for when the incoming value does not belong to the category of input types (category theory), like passing in a string when a number is expected, or a method for one class being called with another class instance. RangeError is usually reserved for something that is outside of a range of a set of unit values (specific strings, numbers, etc.)
 
-[21:22:37.0009] <rbuckton>
-* A TypeError is for when the incoming value does not belong to the category of input types (category theory), like passing in a string when a number is expected, or a method for one class being called with another class instance. RangeError is usually reserved for something that is outside of a range of a set of unit values (specific strings, numbers, etc.)
-
-[21:22:59.0452] <Christian Ulbrich>
+[04:22:59.452] <Christian Ulbrich>
 I never differentiate on built-in errors, but catch any error and throw custom ones, that I can differentiate on.
 
-[21:23:24.0426] <peetk>
+[04:23:24.426] <peetk>
 in this conception, is the critical distinguishing factor finiteness of the set? because "not a number" or "not a string" could also be said to be a case of the value not being in the set of allowable values
 
-[21:23:26.0464] <Michael Ficarra>
+[04:23:26.464] <Michael Ficarra>
 `typeof` is not an argument for these being distinct "types", any more than `function numericType(n) { return n < 0 ? 'negative' : n > 0 ? 'positive' : 'zero'; }` defines three distinct "types"
 
-[21:23:34.0771] <Ashley Claymore>
+[04:23:34.771] <Ashley Claymore>
 I have seen code switch on the Error message, which is even more scary
 
-[21:24:12.0400] <Christian Ulbrich>
+[04:24:12.400] <Christian Ulbrich>
 I would not expect the error message to be actually standardized, are they? :)
 
-[21:24:24.0047] <Ashley Claymore>
+[04:24:24.047] <Ashley Claymore>
 They are not
 
-[21:25:14.0508] <ljharb>
+[04:25:14.508] <ljharb>
 ha, i once broke every user of angular-cli and ember-cli by changing an error message in `resolve`
 
-[21:25:19.0641] <Ashley Claymore>
+[04:25:19.641] <Ashley Claymore>
 https://grep.app/search?q=err.message.includes
 
-[21:25:25.0775] <Jesse (🇯🇵)>
+[04:25:25.775] <Jesse (🇯🇵)>
 at runtime: "Jev, we are in an error state of a JavaScript program. The error message is: MESSAGE. Which category of error is this?"
 
-[21:25:34.0338] <rbuckton>
+[04:25:34.338] <rbuckton>
 Roughly, yes. 
 
-[21:25:54.0554] <rbuckton>
+[04:25:54.554] <rbuckton>
 except that string vs number are distinct categories of values.
 
-[21:29:32.0993] <peetk>
+[04:29:32.993] <peetk>
 then that seems like a very reasonable criterion even if it is not the one currently encoded by the spec
 
-[21:29:42.0809] <rbuckton>
+[04:29:42.809] <rbuckton>
 A RangeError generally means you are outside the range of a finite set of unit values.
 
-[21:32:01.0951] <Jesse (🇯🇵)>
+[04:32:01.951] <Jesse (🇯🇵)>
 I might extend that a bit and use `RangeError` for being inside a finite range of disallowed values (e.g., empty string is bad, but all other strings are fine)
 
-[21:32:03.0046] <bakkot>
+[04:32:03.046] <bakkot>
 `1n ** -2n` // RangeError
 
-[21:32:04.0544] <bakkot>
+[04:32:04.544] <bakkot>
 so... no?
 
-[21:32:47.0579] <Andrew Paprocki>
+[04:32:47.579] <Andrew Paprocki>
 What about IANA time zone identifiers?
 
-[21:32:49.0784] <Jesse (🇯🇵)>
+[04:32:49.784] <Jesse (🇯🇵)>
 or: 0 and -0 are bad, but all other Numbers are fine
 
-[21:33:25.0154] <Andrew Paprocki>
+[04:33:25.154] <Andrew Paprocki>
 "Asia/Tokyo" is in the set but "Asia/WTF" is not. Is that a "range"?
 
-[21:34:14.0577] <rkirsling>
+[04:34:14.577] <rkirsling>
 I guess that's sort of a question of whether a range implies an ordering
 
-[21:35:23.0613] <ljharb>
+[04:35:23.613] <ljharb>
 Jesse: "NaN is fine"
 
-[21:35:29.0408] <bakkot>
+[04:35:29.408] <bakkot>
 I do have a strong intuition that RangeError is correct for `1n ** -2n`
 
-[21:35:40.0547] <bakkot>
+[04:35:40.547] <bakkot>
 couldn't tell you why though
 
-[21:36:24.0108] <Nikolaos Papaspyrou>
+[04:36:24.108] <Nikolaos Papaspyrou>
 I believe we wouldn't have all this discussion if `RangeError` was `ValueError`, like in Python... :-)
 
-[21:36:59.0179] <rkirsling>
+[04:36:59.179] <rkirsling>
 I mean it's basically saying that BigInts aren't closed under **, so that seems rephrasable as "you can end up out of range"
 
-[21:38:09.0009] <bakkot>
+[04:38:09.009] <bakkot>
 mm, technically yes but _that_ one does not end up out of range
 
-[21:38:14.0883] <peetk>
+[04:38:14.883] <peetk>
 ig my intuition is RangeError is for when you're not in some set, where that set is not just "things of type X" for some X (for some folk definition of "type" that michael may disapprove of)
 
-[21:38:18.0586] <bakkot>
+[04:38:18.586] <bakkot>
 so it's really that the input is not in range
 
-[21:39:41.0321] <bakkot>
+[04:39:41.321] <bakkot>
 I don't really understand how people are using the word "type" in a way that is different from "set of values"
 
-[21:39:53.0594] <rkirsling>
+[04:39:53.594] <rkirsling>
 yeah like, my agreement that "JS is unityped" is kind of irrelevant to the actual discussion in my view. it's fine if TypeError just means "wrong wrt `typeof`"
 
-[21:40:01.0033] <peetk>
+[04:40:01.033] <peetk>
 the types are string, number, object, bigint, symbol. that's what everyone means
 
-[21:40:07.0044] <ljharb>
+[04:40:07.044] <ljharb>
 "odd numbers" is not a type. "numbers" is a type. is it really that confusing?
 
-[21:40:42.0978] <bakkot>
+[04:40:42.978] <bakkot>
 ljharb ... yes? I don't know how those things are different for you
 
-[21:40:55.0340] <bakkot>
+[04:40:55.340] <bakkot>
 I'm not being obtuse, I genuinely do not understand what makes those different to you
 
-[21:41:07.0557] <peetk>
+[04:41:07.557] <peetk>
 those are the types. `typeof` names them
 
-[21:41:14.0129] <ljharb>
+[04:41:14.129] <ljharb>
 `typeof` and TypeScript and common intuition all treat those as different
 
-[21:41:24.0206] <ljharb>
+[04:41:24.206] <ljharb>
 "odd numbers" is a subset of the "numbers" type.
 
-[21:41:48.0757] <ljharb>
+[04:41:48.757] <ljharb>
 so if something is not a number, it's a type error. but if it's a number that's not odd, it's a range error
 
-[21:42:14.0002] <bakkot>
+[04:42:14.002] <bakkot>
 pretty sure I could make a "only odd numbers" typescript type, and to the extent I couldn't it would be because of mechanical limitations in the compiler, not, like, fundamental facts about ontology
 
-[21:42:18.0042] <Ashley Claymore>
+[04:42:18.042] <Ashley Claymore>
 We also throw a TypeError when the value doesn't quack like the expected interface
-`new Set().union({})` // TypError
-
-[21:42:27.0738] <Ashley Claymore>
-* We also throw a TypeError when the value doesn't quack like the expected interface
 `new Set().union({})` // TypeError
 
-[21:42:37.0328] <peetk>
+[04:42:37.328] <peetk>
 it's just `typeof`
 
-[21:42:57.0757] <ljharb>
-(also no, you can't make an only odd numbers TS type)
+[04:42:57.757] <ljharb>
+(also no, p sure you can't make an only "odd number" TS type, nor an "integer" TS type, but that's more fundamental limitations of TS than an argument one way or the other) (if you can, please tell me how, because i'd love to use that type)
 
-[21:43:13.0808] <ljharb>
-* (also no, you can't make an only odd numbers TS type, nor an "integers" TS type, but that's more fundamental limitations of TS than an argument one way or the other)
-
-[21:43:33.0786] <ljharb>
-* (also no, p sure you can't make an only "odd number" TS type, nor an "integer" TS type, but that's more fundamental limitations of TS than an argument one way or the other)
-
-[21:43:47.0431] <ljharb>
-* (also no, p sure you can't make an only "odd number" TS type, nor an "integer" TS type, but that's more fundamental limitations of TS than an argument one way or the other) (if you can, please tell me how, because i'd love to use that type)
-
-[21:44:06.0806] <Jesse (🇯🇵)>
+[04:44:06.806] <Jesse (🇯🇵)>
 I thought you could do anything with TS types using branded types?
 
-[21:45:00.0056] <ljharb>
-there's tons of limitations. "a finite number" can't be represented, for example. nor can -0.
+[04:45:00.056] <ljharb>
+there's tons of limitations. "a finite number" can't be represented, for example. nor can -0 (or "not -0")
 
-[21:45:07.0240] <ljharb>
-* there's tons of limitations. "a finite number" can't be represented, for example. nor can -0 (or "not -0")
-
-[21:45:31.0429] <bakkot>
+[04:45:31.429] <bakkot>
 that is a reasonably answer but doesn't seem to actually match how we've been using the terms? for example, `object.#foo` on an object that doesn't have a `#foo` field is a TypeError, and that feels correct to me; do you think that ought to be a RangeError?
 
-[21:45:53.0499] <rkirsling>
+[04:45:53.499] <rkirsling>
 okay so "wrt `typeof` or `instanceof`" maybe (... in a world where `instanceof` weren't stupid, that is)
 
-[21:45:56.0077] <ljharb>
-that's a case of "we don't have a better error class than TypeError"
+[04:45:56.077] <ljharb>
+that's a case of "we don't have a better error class than TypeError for this case"
 
-[21:46:03.0531] <ljharb>
-* that's a case of "we don't have a better error class than TypeError for this case"
-
-[21:46:52.0107] <bakkot>
+[04:46:52.107] <bakkot>
 hm, ok. that one feels right, to me, because the error is "you tried to access this field on an object of the wrong type". but you do not think of it like this?
 
-[21:46:56.0917] <Ashley Claymore>
-TypeError -> "I can't do the operation I need to do with the value"
+[04:46:56.917] <Ashley Claymore>
+TypeError -> "I can't do the operation I need to do with this value"
 RangeError -> "I _could_ do the operation but I won't like the result"
 
-[21:47:06.0997] <Ashley Claymore>
-* TypeError -> "I can't do the operation I need to do with this value"
-RangeError -> "I _could_ do the operation but I won't like the result"
-
-[21:47:34.0952] <ljharb>
+[04:47:34.952] <ljharb>
 i do, because "a class instance" is a kind of type. but since we don't have a "WrongInstanceError", TypeError works
 
-[21:47:49.0465] <peetk>
+[04:47:49.465] <peetk>
 yea ok fair. let's say "`typeof` type or `instanceof` type"
 
-[21:48:18.0912] <ljharb>
+[04:48:18.912] <ljharb>
 tbc, just because it's hard to verbalize a rule that works in every case does not mean there's not an intuitive distinction to be made.
 
-[21:49:54.0422] <bakkot>
+[04:49:54.422] <bakkot>
 `union` expect as its argument something with `keys` and `has` and `Symbol.iterator`, not a Set specifically; it doesn't work off of `instanceof` (this was the outcome of _very_ extensive discussions)
 
-[21:50:12.0636] <bakkot>
+[04:50:12.636] <bakkot>
 it's about an abstract interface, not a `typeof` or `instanceof` type
 
-[21:50:19.0839] <ljharb>
+[04:50:19.839] <ljharb>
 true but in a world with first-class protocols, it'd be a "SetLike" protocol
 
-[21:50:21.0163] <rkirsling>
+[04:50:21.163] <rkirsling>
 whoops
 
-[21:50:24.0893] <rkirsling>
+[04:50:24.893] <rkirsling>
 yeah
 
-[21:50:47.0884] <Christian Ulbrich>
+[04:50:47.884] <Christian Ulbrich>
 obviously its more philosophical or structural vs. nominal typing. Disjunct types would be TypeErrors, but in structural type systems with bad types, things are not so easy a type error, _if_ you assume TypeScript types as a proper Type System for JavaScript (which it is not), there are many types, which are too broad, i.e. a `string` where it would be just a union of string literals.
 
-[21:52:26.0256] <peetk>
+[04:52:26.256] <peetk>
 we are slowly converging on the correct definition of "type"... or "schmype" or whatever we want to call it
 
-[21:52:34.0507] <ljharb>
+[04:52:34.507] <ljharb>
 tÿpe
 
-[21:52:51.0009] <Jesse (🇯🇵)>
+[04:52:51.009] <Jesse (🇯🇵)>
 do what the philosophers do: "kind"
 
-[21:53:43.0628] <peetk>
+[04:53:43.628] <peetk>
 i think philosophers will agree at lot less than us about what any given word means
 
-[21:53:59.0755] <Jesse (🇯🇵)>
+[04:53:59.755] <Jesse (🇯🇵)>
 or in category theory and some PLs that borrow from that literature (e.g., Lean): "universe"
 
-[21:55:59.0927] <rkirsling>
+[04:55:59.927] <rkirsling>
 but kind has a fixed meaning in Haskell and "universe (of discourse)" is _too_ "it means whatever we need it to" 😅
 
-[21:56:10.0922] <rkirsling>
+[04:56:10.922] <rkirsling>
 (sorry I'm taking this more seriously than necessary lol)
 
-[21:56:50.0471] <peetk>
+[04:56:50.471] <peetk>
 "ilk"
 
-[21:56:55.0536] <Richard Gibson>
+[04:56:55.536] <Richard Gibson>
 "landrace"
 
-[22:01:56.0875] <bakkot>
+[05:01:56.875] <bakkot>
 https://www.typescriptlang.org/play/?ssl=18&ssc=1&pln=19&pc=1#code/C4TwDgpgBA8gJnAIgSwObOFAvFA5ARlygB88BmI03AVkrwHY7cBOXAbgCgPRIoBJAM7w4AGQwQATgEMANgB4AclAgAPYBAB2cAVA0BXALYAjSQD5sHKFAAGAEgDeCgL7XlazdpsOBwCcg2oTg64AHRMELhB9j5+AS5QAPxQAGayAhCWUABcXo7xqupaOnbRvv6BDsIo6MDxSb56GVY5qTLpnNzg0MIAshDGkgKKboWe+gMS5liZSgUeOnoaANYaAPYA7hqJUAAUgsJi6tLyCuZzRVAN0ElKORoQAG6SAJTZuo+SHTzQggCCGiA5AAVKZQAAMI3mUHwUAAZFAgdsrm9Wu0uN9YAhhucxoYTBJsLo8WYLFY-gDFGd3BdkUl7k8JJkcgBtBQAXUhF2Z9MkHLpH0ZzSgrI5OJ0zN6-XxQ1OfKgCiZ7wZHWSiwAxsBkKstsApEsIEIsbNqbiJqYdhocsJKc8ckp7FAJBBgHoJFsNGwoE50XqDcIdmRnp6APTBqCrJbcX2GuA7AAsQagoeUEgkq0ZQA
 
-[22:02:34.0801] <bakkot>
+[05:02:34.801] <bakkot>
 cannot recommend actually doing this, but it does work; typescript's type system is quite powerful
 
-[22:02:41.0466] <bakkot>
+[05:02:41.466] <bakkot>
 (as you say, this is not an argument one way or another)
 
-[22:03:23.0425] <ljharb>
+[05:03:23.425] <ljharb>
 interesting
 
-[22:06:23.0372] <Jesse (🇯🇵)>
+[05:06:23.372] <Jesse (🇯🇵)>
 IIRC it was examples like this that were part of the proof that TS's type checker is Turing complete
 
-[22:06:44.0448] <Jesse (🇯🇵)>
+[05:06:44.448] <Jesse (🇯🇵)>
 so while "odd number" probably has no _natural_ encoding in TS, it does have _an_ encoding
 
-[22:07:35.0573] <ljharb>
+[05:07:35.573] <ljharb>
 can you do the same trick with integers? that's the type i want :-)
 
-[22:09:00.0567] <bakkot>
+[05:09:00.567] <bakkot>
 yeah just remove the `${OddDigit}` from line 5
 
-[22:09:03.0934] <Christian Ulbrich>
+[05:09:03.934] <Christian Ulbrich>
 I think thats doable.
 
-[22:09:52.0492] <bakkot>
+[05:09:52.492] <bakkot>
 https://www.typescriptlang.org/play/?#code/C4TwDgpgBAkgzjAdsCBzCAnAMgSxRgQwBsAeAOSggA8VEATOKRAVwFsAjTAPigF4AoKFAAGAEgDeZAL7DKNCPUZjxcYBhyJUUiQHIAdDqgAfKDog7tKtRq2yA-FABmxOBEFQAXCInTZ1WgzeVuqaMlAOasxuQl7ORK4A3Pz8oJCwyGiYALIQHJhw5HIBjCx5GDwCQhT+CoHMiADWiAD2AO6I4VAAFPBIKOjYeJjE5Dw1ilCR0A4UXogQAG6YAJSeTIuYSSng0PAAgoggJAAqFVAADEW1jACMUABkUMedU2txicmpuxkDheOBpU4GD4TDYQIq7n2h1GVwmrwc8yWGHcXgA2mQALqwwKoxGYLEIjbImJQdFY-6MVF9TIYHJlApkLgEqBkFHrJFbRz1ADGwBwzQ6wAIDQgCB+mD+8gmgO4XUQXmpv0Zyy8FHEUAwEGAzAwHUQCSgUk+wtFiswXQAzMsDQB6G1QZoNFImsX9c0AFmtUDtDqdQpFrppXXOegArF6fZgMM1kUA
 
-[22:09:59.0614] <bakkot>
+[05:09:59.614] <bakkot>
 though again do not actually do this
 
-[22:10:52.0416] <peetk>
+[05:10:52.416] <peetk>
 can you make a type so big that even typescript can't lift it
 
-[22:11:08.0847] <bakkot>
+[05:11:08.847] <bakkot>
 oh, also this version would need special handling for NaN and Infinity I guess
 
-[22:11:23.0525] <Ashley Claymore>
+[05:11:23.525] <Ashley Claymore>
 I think there's an even easier way that is something like `${BigInt}`
 
-[22:12:07.0996] <ljharb>
+[05:12:07.996] <ljharb>
 that's easy, i've done that a lot
 
-[22:12:19.0254] <ljharb>
+[05:12:19.254] <ljharb>
 i mean i'm definitely going to actually do this
 
-[22:12:38.0327] <rbuckton>
-`type IsInt<N extends number> = N extends `${bigint}` ? true : false`
-
-[22:12:47.0180] <rbuckton>
-* ``type IsInt<N extends number> = N extends `${bigint}` ? true : false``
-
-[22:13:35.0482] <ljharb>
-hm, i don't see how that'd work
-
-[22:14:04.0390] <rbuckton>
-* `type IsInt<N extends number> = ``${N}`` extends `${bigint}` ? true : false`
-
-[22:14:12.0176] <Ashley Claymore>
-Need to apply that same trick to Kevins playground example
-
-[22:14:17.0336] <bakkot>
-doesn't work for large numbers
-
-[22:14:20.0352] <rbuckton>
-* ```
+[05:12:38.327] <rbuckton>
+```
 type IsInt<N extends number> = `${N}` extends `${bigint}` ? true : false
 ```
 
-[22:14:40.0063] <dminor>
+[05:13:35.482] <ljharb>
+hm, i don't see how that'd work
+
+[05:14:12.176] <Ashley Claymore>
+Need to apply that same trick to Kevins playground example
+
+[05:14:17.336] <bakkot>
+doesn't work for large numbers
+
+[05:14:40.063] <dminor>
 I have no problems with the delegates.txt name change for me, either Dan or Daniel is fine. 
 
-[22:15:00.0596] <bakkot>
+[05:15:00.596] <bakkot>
 also, moving this conversation to TDZ, sorry
 
-[22:21:35.0549] <Chris de Almeida>
+[05:21:35.549] <Chris de Almeida>
 appreciate the feedback
 
-[22:22:20.0642] <Chris de Almeida>
+[05:22:20.642] <Chris de Almeida>
 I am overall very positive on the tc39 data efforts from MF and JHD.  all concerns I have are just about the details.  thank you for doing this!  🙏
 
-[22:29:05.0876] <bakkot>
+[05:29:05.876] <bakkot>
 Michael Ficarra: just in case I am asleep when you do the "Active proposals missing champions" topic (which is not scheduled until day 3) I want to keep destructuring-private active; I can champion it if we need someone to sign up to champion for it to be considered active
 
-[22:29:24.0799] <bakkot>
+[05:29:24.799] <bakkot>
 it's an easy/obvious one imo
 
-[22:38:08.0150] <bakkot>
+[05:38:08.150] <bakkot>
 petition to rename Proxy's "target" to "witness"; I think it is easier to think about how they work if you think about the purpose of the underlying object as being to prove that the Proxy is obeying the essential invariants rather than actually being the thing the Proxy is emulating
 
-[22:38:13.0490] <bakkot>
+[05:38:13.490] <bakkot>
 (witness in the sense of https://en.wikipedia.org/wiki/Witness_(mathematics) )
 
-[22:42:47.0475] <Aki>
+[05:42:47.475] <Aki>
 I can't join the call from my phone, it just says "we couldn't complete the call". cmd+f doesn't work in element so I can't see if anyone else was having this issue.
 
-[22:42:51.0241] <Jesse (🇯🇵)>
+[05:42:51.241] <Jesse (🇯🇵)>
 I think of "witness" in a mathematical sense as an object that makes an existential claim true
 
-[22:43:04.0574] <bakkot>
+[05:43:04.574] <bakkot>
 yes, that is the sense I mean it in
 
-[22:43:08.0344] <Michael Ficarra>
+[05:43:08.344] <Michael Ficarra>
 just you AFAIK
 
-[22:43:30.0819] <bakkot>
+[05:43:30.819] <bakkot>
 you are exhibiting an object that has the same behavior as the Proxy, so it proves that the Proxy obeys the invariants as long as that object does
 
-[22:43:33.0704] <Leo Kettmeir>
+[05:43:33.704] <Leo Kettmeir>
 Michael Ficarra could TCQ maybe have the capability that anyone can request a temp check with everything populated and chair can see that & "approve" it which then actually triggers it? would prevent some of the chaos like we have experiencing today
 
-[22:43:40.0448] <Chris de Almeida>
+[05:43:40.448] <Chris de Almeida>
 try private/incognito browser
 
-[22:43:57.0723] <ljharb>
+[05:43:57.723] <ljharb>
 lol i asked for that out loud like 30m ago. great idea
 
-[22:44:00.0832] <Aki>
+[05:44:00.832] <Aki>
 I'm trying from my phone, only the app is supported. I tried not signed in and signe din.
 
-[22:44:04.0922] <Jesse (🇯🇵)>
+[05:44:04.922] <Jesse (🇯🇵)>
 twin?
 
-[22:44:09.0388] <Leo Kettmeir>
+[05:44:09.388] <Leo Kettmeir>
 whoops i missed that
 
-[22:44:24.0811] <Chris de Almeida>
+    [thread: 1 message, see threads/2026-09-29-02.txt]
+
+[05:44:24.811] <Chris de Almeida>
 https://github.com/michaelficarra/michael-tcq/issues/new/choose
 
-[22:44:25.0645] <ljharb>
-wasn't on the mic, no worries
-
-[22:44:51.0536] <Leo Kettmeir>
+[05:44:51.536] <Leo Kettmeir>
 even better: ill open a PR directly
 
-[22:45:42.0122] <Michael Ficarra>
+[05:45:42.122] <Michael Ficarra>
 and this is exactly why I wanted to rewrite TCQ
 
-[22:45:50.0008] <Chris de Almeida>
+[05:45:50.008] <Chris de Almeida>
 hell yeah
 
-[22:45:51.0987] <Michael Ficarra>
+[05:45:51.987] <Michael Ficarra>
 so any of us could contribute, as if it was a real OSS project
 
-[22:46:30.0487] <Chris de Almeida>
+[05:46:30.487] <Chris de Almeida>
 you gonna transfer to TC39 org or are you committed to BDFL'ing it?
 
-[22:47:09.0814] <Michael Ficarra>
+[05:47:09.814] <Michael Ficarra>
 🤔 I haven't thought about it
 
-[22:47:26.0498] <Michael Ficarra>
+[05:47:26.498] <Michael Ficarra>
 are you volunteering to take over hosting it too?
 
-[22:47:54.0215] <Chris de Almeida>
+[05:47:54.215] <Chris de Almeida>
 if you need
 
-[22:48:21.0193] <rkirsling>
+[05:48:21.193] <rkirsling>
 BMFL. benevolent michael ficarra for life
 
-[22:48:29.0841] <rkirsling>
+[05:48:29.841] <rkirsling>
 oops not TDZ
 
-[22:51:58.0444] <ljharb>
+[05:51:58.444] <ljharb>
 absolutely ecma should cover hosting
 
-[22:52:50.0174] <Michael Ficarra>
+[05:52:50.174] <Michael Ficarra>
 even Ecma can afford $1.50/year in hosting costs
 
-[22:53:57.0233] <Chris de Almeida>
+[05:53:57.233] <Chris de Almeida>
 big, if true
 
-[22:58:23.0267] <bakkot>
+[05:58:23.267] <bakkot>
 I would expect this to fit comfortably in the free tier of something like cloudflare's durable objects
 
-[22:59:19.0251] <Aki>
+[05:59:19.251] <Aki>
 The thing that keeps me from having Ecma take over this manner of infra is just that there isn’t a role at Ecma with the knowledge and job description to manage it
 
-[23:00:17.0084] <Michael Ficarra>
+[06:00:17.084] <Michael Ficarra>
 that is understandable but also kind of unfortunate because supporting committees often requires technological infrastructure
 
-[23:00:18.0602] <Ashley Claymore>
+[06:00:18.602] <Ashley Claymore>
 +1 PR 12
 
-[23:00:21.0319] <Christian Ulbrich>
+[06:00:21.319] <Christian Ulbrich>
 I find it hard to follow discussion, but all I can say, I want to be Proxy to be transparent, i.e. not detectable if that means anything to anyone.
 
-[23:00:49.0854] <Olivier Flückiger>
+[06:00:49.854] <Olivier Flückiger>
 I think then we basically have to do PR12 (or maybe combo)
 
-[23:00:54.0634] <Michael Ficarra>
+[06:00:54.634] <Michael Ficarra>
 like the Ecma members area (NAS under someone's desk in Switzerland)
 
-[23:01:15.0650] <Olivier Flückiger>
+[06:01:15.650] <Olivier Flückiger>
 given the conversation so far, that might be the best option.
 
-[23:01:32.0568] <Aki>
+    [thread: 15 messages, see threads/2026-09-29-03.txt]
+
+[06:01:32.568] <Aki>
 It’s in an infomaniac DC
 
-[23:01:38.0222] <Justin Ridgewell>
+[06:01:38.222] <Justin Ridgewell>
 Mathieu Hofman: What was the weakmap virtualization response you wrote?
 
-[23:03:46.0414] <Ashley Claymore>
-Combo feels a tiny bit odd to me, as we are trying to say "non-extensible means you can't add private fields" but there is their period of time where we don't enforce it
-
-[23:04:00.0201] <Ashley Claymore>
-Wouldn't block it, but personally prefer PR12
-
-[23:07:34.0707] <ljharb>
+[06:07:34.707] <ljharb>
 to my understanding, a proxy in the absence of a full membrane is only transparent if you're not trying to emulate a class whose instances have internal slots or the equivalent, whose methods you have direct access to
 
-[23:09:20.0697] <nicolo-ribaudo>
+[06:09:20.697] <nicolo-ribaudo>
 Does Teams have something like Google Meet's companion mode?
 
-[23:09:59.0921] <nicolo-ribaudo>
+[06:09:59.921] <nicolo-ribaudo>
 I thought it did but don't see a button for it
 
-[23:31:08.0236] <Mathieu Hofman>
+[06:31:08.236] <Mathieu Hofman>
 > <@jridgewell:matrix.org> Mathieu Hofman: What was the weakmap virtualization response you wrote?
 
 A proxy object on which you can always install private fields basically means we go back to the undeniable WeakMap for proxy objects. Unfortunately that's one of the type of objects we need to support, so it's a non starter for us.
 
-[23:32:12.0699] <Mathieu Hofman>
-Also any approach that unconditionally pierces through to the target also creates a partial predicate for proxy objects.
+[06:32:12.699] <Mathieu Hofman>
+Also any approach that unconditionally install or not install also creates a partial predicate for proxy objects.
 
-[23:32:58.0000] <Olivier Flückiger>
-combo would enforce it. it would just limit the number of traps
-
-[23:33:26.0462] <Olivier Flückiger>
-first trap, so proxy can say no. if the proxy says yes, then we proceed and only check the underlying object from that point on
-
-[23:33:56.0210] <Mathieu Hofman>
-* Also any approach that unconditionally install or not install also creates a partial predicate for proxy objects.
-
-[23:34:17.0131] <Olivier Flückiger>
-but it is a bit odd, I agree. And given that it's complicated already...
-
-[23:35:01.0787] <Mathieu Hofman>
+[06:35:01.787] <Mathieu Hofman>
 For never install , it's the most egregious since most objects are extensible. And that's on top of the composition problem Mark tried to explain. 
 
-[23:35:32.0694] <Olivier Flückiger>
-and it would mean we install private properties even though the proxy would say no now. so it basically has the same issue like what I named TG3 on my slides.
-
-[23:35:48.0918] <Olivier Flückiger>
-(in the case of proxies)
-
-[23:40:33.0658] <waldemar>
+[06:40:33.658] <waldemar>
 What should we do with spam issues on GitHub? Report them or just close as not planned?
 
-[23:45:07.0347] <Michael Ficarra>
+[06:45:07.347] <Michael Ficarra>
 Is it your own proposal's repo? I think you can do whatever you prefer, but we typically replace the title/body with `[spam]` and then close as not planned in tc39/ecma262.
 
-[23:45:38.0757] <Leo Kettmeir>
+[06:45:38.757] <Leo Kettmeir>
 https://github.com/michaelficarra/michael-tcq/pull/63
 
-[23:45:57.0613] <Chris de Almeida>
+[06:45:57.613] <Chris de Almeida>
 we just edit the title+ description as `[SPAM]` and close as not planned
 
-[23:47:54.0792] <Michael Ficarra>
+[06:47:54.792] <Michael Ficarra>
 okay I *love* the name "poll requests"
 
-[23:48:49.0229] <ljharb>
+[06:48:49.229] <ljharb>
 also add an "invalid" label; that helps github's own spam classifier
 
-[23:50:51.0665] <Michael Ficarra>
+[06:50:51.665] <Michael Ficarra>
 THEY HAVE A SPAM CLASSIFIER?!
 
-[23:51:01.0230] <Michael Ficarra>
+[06:51:01.230] <Michael Ficarra>
 why don't they turn it on?
 
-[23:51:26.0237] <ljharb>
+[06:51:26.237] <ljharb>
 it is turned on. they're just very hesitant about false positives. the spam we see is the stuff they don't catch (they do catch a lot, i'm told)
 
-[23:52:33.0517] <ljharb>
-although it's pretty weird for a proxy to start saying no during the installation of private methods, which is supposed to be an atomic operation, so it's probably ok that it can't do that?
-
-[00:00:19.0351] <Michael Ficarra>
+[07:00:19.351] <Michael Ficarra>
 @softwarechris:matrix.org I forgot @gibson042:matrix.org is here lol.
 
-[00:00:34.0613] <Michael Ficarra>
+[07:00:34.613] <Michael Ficarra>
 you all looked at me like I was the only one in the room
 
-[00:04:24.0749] <Chris de Almeida>
+[07:04:24.749] <Chris de Almeida>
 tbf, I was looking at Peter
 
-[00:04:42.0650] <Chris de Almeida>
+[07:04:42.650] <Chris de Almeida>
 and you are Peter-adjacent
 
-[00:06:26.0723] <ljharb>
+[07:06:26.723] <ljharb>
 maybe v8 can make null objects not be slower?
 
-[00:06:33.0301] <ljharb>
+[07:06:33.301] <ljharb>
 i'd think they should be _faster_ since you don't need a prototype lookup
 
-[00:07:17.0488] <ljharb>
-oof, an object literal with `__proto__:null` is the only safe way to do it :-/
+[07:07:17.488] <ljharb>
+oof, an object literal with `__proto__:null` is the only safe way to make one in JS :-/
 
-[00:07:59.0385] <ljharb>
-* oof, an object literal with `__proto__:null` is the only safe way to make one in JS :-/
+[07:08:00.534] <Richard Gibson>
+https://adventures.nodeland.dev/archive/optimizing-objects-with-null-prototypes/ suggests that null-prototype objects _can_ be fast in V8
 
-[00:08:00.0534] <Richard Gibson>
-https://adventures.nodeland.dev/archive/optimizing-objects-with-null-prototypes/ suggests that null-prototype objects _can_ be fast
+    [thread: 44 messages, see threads/2026-09-29-04.txt]
 
-[00:08:08.0734] <Richard Gibson>
-* https://adventures.nodeland.dev/archive/optimizing-objects-with-null-prototypes/ suggests that null-prototype objects _can_ be fast in V8
+[07:08:24.222] <Richard Gibson>
+`Object.setPrototypeOf({ a, b, c }, null)` is not in dictionary mode
 
-[00:08:24.0222] <Richard Gibson>
-`Object.setPrototypeOf({ a, b, c }, null)`
-
-[00:08:35.0973] <Richard Gibson>
-* `Object.setPrototypeOf({ a, b, c }, null)` is not in dictionary mode
-
-[00:09:01.0323] <Olivier Flückiger>
-Yeah, I will look into if we can deprecate the {__proto__: null} heuristic
-
-[00:09:12.0861] <ljharb>
+[07:09:12.861] <ljharb>
 yeah but that's not syntactic, it depends on Object.sPO
 
-[00:09:16.0586] <Olivier Flückiger>
-I don't like it either...
-
-[00:09:41.0376] <Olivier Flückiger>
-Unfortunately I think websites rely on it.
-
-[00:09:46.0761] <ljharb>
+[07:09:46.761] <ljharb>
 the article tho does imply that `const o = { __proto__: null }; ({ __proto__: o });` might put it in fast mode?
 
-[00:09:55.0680] <ljharb>
-how could they rely on something being slow?
-
-[00:09:56.0181] <nicolo-ribaudo>
+[07:09:56.181] <nicolo-ribaudo>
 `__proto__: null` -> dictionary mode ; `__proto__: null, __proto__: null` -> the other mode
 
-[00:10:05.0672] <ljharb>
-especially since it seems the other browsers don't have this problem
-
-[00:10:20.0319] <ljharb>
+[07:10:20.319] <ljharb>
 ooh, so all my null object literals should double-mention dunder proto?
 
-[00:10:50.0935] <nicolo-ribaudo>
+[07:10:50.935] <nicolo-ribaudo>
 Sorry I should have mentioned it in TDZ, it was a bad suggestion to allow people to opt out of dictionary mode without affecting those that wanted to opt in
 
-[00:11:08.0145] <ljharb>
+[07:11:08.145] <ljharb>
 i mean if it works it's not a bad suggestion :-p it's just extra noop bytes
 
-[00:11:37.0355] <nicolo-ribaudo>
+[07:11:37.355] <nicolo-ribaudo>
 And they'd get gziped away!
 
-[00:11:57.0694] <ljharb>
+[07:11:57.694] <ljharb>
 like i'm literally going to make this change in all of my packages if it in fact works.
-
-[00:12:47.0280] <Olivier Flückiger>
-ah, because it can also be slower of course to not go to dictionary mode
-
-[00:13:19.0794] <Olivier Flückiger>
-if the site e.g., does use the object as dictionary
-
-[00:14:31.0154] <Olivier Flückiger>
-This is probably from before we had Maps...
-
-[00:14:55.0404] <Olivier Flückiger>
-But I seem to remember that there was also something about objects being used as modules.
-
-[00:15:26.0168] <Ruben>
-I would expect that in most situations, the dictionary mode is not the favored form
-
-[00:15:46.0994] <Olivier Flückiger>
-I would not say that at all.
-
-[00:16:40.0829] <Richard Gibson>
-if nothing else, `{ __proto__: null, … }` (i.e., with properties defined at initialization) seems less likely to be used as a dictionary than `{ __proto__: null }`
-
-[00:16:46.0313] <Olivier Flückiger>
-If you truly do use the object as open dictionary, then tracking, and optimizing for, the current properties adds a lot of overhead.  
-
-[00:17:16.0751] <ljharb>
-* like i'm literally going to make this change in all of my packages if it in fact works.
 
 update: ```SyntaxError: Duplicate __proto__ fields are not allowed in object literals``` in strict mode :-(
 
-[00:17:19.0566] <Olivier Flückiger>
-ah, that is actually a good suggestion
-
-[00:17:19.0764] <Ruben>
-> <@olivf.o1o.ch:immer.chat> I would not say that at all.
-
-I guess you have better data, it is more about code that I have seen using it
-
-[00:17:56.0720] <Richard Gibson>
-I have my moments
-
-[00:19:17.0722] <ljharb>
-i still don't understand how "an object can have any properties and you have to account for that" is made slower by "you don't have to look at a prototype chain"
-
-[00:22:44.0894] <Olivier Flückiger>
-`{__proto__: false?{}:null}`
-
-[00:23:01.0667] <Olivier Flückiger>
-(please don't :) )
-
-[00:23:28.0229] <ljharb>
-lol i just benchmarked it, it's slower than the `: null` one
-
-[00:23:29.0529] <Olivier Flückiger>
-the cost comes from the fact that any time you add a new property, then the internal type of that object changes
-
-[00:24:14.0862] <Olivier Flückiger>
-that has all kinds of ripple effects. code becomes invalid, pre-allocated object sizes being off, instances have to be migrated, etc...
-
-[00:24:24.0396] <Olivier Flückiger>
-* that has all kinds of possible ripple effects. code becomes invalid, pre-allocated object sizes being off, instances have to be migrated, etc...
-
-[00:24:37.0886] <ljharb>
-ok, but that's true with a normal object ilteral also
-
-[00:24:51.0742] <ljharb>
-* ok, but that's true with a normal object literal also
-
-[00:24:52.0042] <Olivier Flückiger>
-yes
-
-[00:25:11.0163] <Olivier Flückiger>
-it's a heuristic
-
-[00:25:33.0725] <ljharb>
-so in what scenario is "dictionary mode" ever faster?
-
-[00:25:58.0357] <Olivier Flückiger>
-sorry I don't understand. in the scenario I just said
-
-[00:26:06.0382] <Olivier Flückiger>
-you use an object as a dictionary
-
-[00:26:14.0676] <Olivier Flückiger>
-then dictionary mode from the start is better
-
-[00:26:45.0539] <Olivier Flückiger>
-and `{__proto__:null}` we currently treat as a signal that you are going to do that
-
-[00:27:20.0475] <ljharb>
-ah ok
-
-[00:27:34.0609] <ljharb>
-(btw i was measuring wrong; the ` false ? {} : null` is actually fastest!)
-
-[00:28:11.0201] <Olivier Flückiger>
-since this heuristic is probably older than the addition of actual dictionaries to the language, it might not be a good heuristic nowadays
-
-[00:28:55.0846] <Olivier Flückiger>
-otoh, you can also find articles online where people did benchmarks and found out that using a `Map` is slower than using a `{__proto__: null}` as a dictionary.
-
-[00:29:10.0176] <Olivier Flückiger>
-and thus argue to do the latter.
-
-[00:29:26.0442] <Olivier Flückiger>
-that is why it is kinda difficult to change such heuristics
-
-[00:30:00.0380] <Olivier Flückiger>
-* otoh, you can also find articles online where people did benchmarks and found out that using a `Map` is (at some point was) slower than using a `{__proto__: null}` as a dictionary.
-
-[00:30:08.0064] <Olivier Flückiger>
-* otoh, you can also find articles online where people did benchmarks and found out that using a `Map` is (or at some point was) slower than using a `{__proto__: null}` as a dictionary.
-
-[00:30:26.0356] <Aki>
+[07:30:26.356] <Aki>
 EVERYONE CAN USE THIS TIME TO WRITE THEIR SUMMARIES AND CONCLUSIONS
 
-[00:30:46.0369] <Aki>
+[07:30:46.369] <Aki>
 (thank you to everyone who already has❣️)
 
-[00:31:32.0129] <ljharb>
-fwiw the fastest one that DCE wouldn't mess up so far is `var NULL = null; var o = { __proto__: NULL };`
-
-[00:31:49.0475] <Chris de Almeida>
+[07:31:49.475] <Chris de Almeida>
 😳
 
-[00:32:24.0358] <Aki>
-sorry i had to yell to get past the din of the roo
+[07:32:24.358] <Aki>
+sorry i had to yell to get past the din of the room
 
-[00:32:27.0312] <Aki>
-* sorry i had to yell to get past the din of the room
-
-[00:33:35.0025] <ljharb>
-* fwiw the fastest one that DCE wouldn't mess up so far is `var NULL = null; var o = { __proto__: NULL };` - sometimes, it changes
-
-[00:33:38.0865] <Olivier Flückiger>
-I guess it creates again an asymmetry where you could detect if the underlying object is a proxy itself or an object, depending on if it has this capability
-
-[00:34:21.0929] <Olivier Flückiger>
-I think as long as no implementer things that PR12 breaks their optimizations, it's better, since it's simpler.
-
-[00:38:36.0288] <Michael Ficarra>
-Unless that `var` is at the top level (creating a property of the global object), even a very dumb optimiser will inline that. `Math.random() < 1 ? null : {}` would be safer.
-
-[00:58:52.0287] <Mathieu Hofman>
-> <@olivf.o1o.ch:immer.chat> ah, that is actually a good suggestion
-
-I suggested that on twitter the other day too. But couldn't tag you as I don't know your handle (if you have any)
-
-[00:59:23.0383] <Olivier Flückiger>
-twitter, what is that?
-
-[00:59:50.0859] <Aki>
+[07:59:50.859] <Aki>
 Thanks for the shout-out at the community event last night ♥️
 
-[00:59:56.0930] <Aki>
+[07:59:56.930] <Aki>
 (btw who shouted me out?)
 
-[01:02:59.0869] <Chris de Almeida>
+[08:02:59.869] <Chris de Almeida>
 one of the local (non-TC39) presenters
 
-[01:03:10.0243] <Chris de Almeida>
+[08:03:10.243] <Chris de Almeida>
 it was the talk on TC39 agent
 
-[01:03:26.0437] <Mathieu Hofman>
-FYI same for object create. If it has properties descriptors it likely won't be used as a dictionary 
-
-[01:03:40.0482] <Michael Ficarra>
+[08:03:40.482] <Michael Ficarra>
 @akirose:matrix.org https://github.com/tc39/notes/issues/423
 
-[01:05:21.0157] <Mathieu Hofman>
-But what surprises me the most is that for these these dictionary mode objects if the heuristic made a mistake, they never transition away from it (outside of the prototype tricks mentioned)
-
-[01:07:51.0557] <Aki>
+[08:07:51.557] <Aki>
 omg thank you linus i do not deserve that degree of credit 😱
 
-[01:08:33.0824] <ljharb>
+[08:08:33.824] <ljharb>
 btw were the talks recorded last night?
 
-[01:08:48.0711] <Chris de Almeida>
+[08:08:48.711] <Chris de Almeida>
 I know they were streamed, not sure if recording available
 
-[01:10:13.0575] <Mathieu Hofman>
-The combo is not as much a proxy predicate issue, but more of a membrane transparency issue, albeit a very weird one, so a lesser one that always piercing.
-
-[01:10:22.0175] <Aki>
+[08:10:22.175] <Aki>
 (i do work hard on the notes, but not THAT hard)
 
-[01:10:48.0660] <Mathieu Hofman>
-But the thing is that the target may be a proxy itself. So you really need to recourse until you bottom out in a regular object
-
-[01:11:06.0847] <Mathieu Hofman>
-* But the thing is that the target may be a proxy itself. So you really need to recurse until you bottom out in a regular object
-
-[01:12:01.0380] <Mathieu Hofman>
-That complexity is likely not worth the simpler alternative: opt out of any optimizations if you are in a return override case.
-
-[01:12:34.0830] <Mathieu Hofman>
-I have no sympathy for anyone doing return override and expecting performance 
-
-[01:13:27.0831] <Mathieu Hofman>
-* The combo is not as much a proxy predicate issue, but more of a membrane transparency issue, albeit a very weird one, so a lesser one than always piercing is.
-
-[08:54:52.0934] <bakkot>
-incidentally I was just looking at this same issue for node's sqlite results. node gets to use V8's API directly so I thought it would be able to avoid this by summoning objects of the correct mode from the void, but it turns out there's some bugs which make the approach I was looking at not work
-
-https://issues.chromium.org/issues/557521320
-https://issues.chromium.org/issues/557938121
-
-[08:55:29.0702] <bakkot>
-(probably there is a better approach that would work but I gave up at this point)
-
-[14:06:08.0545] <Mathieu Hofman>
+[21:06:08.545] <Mathieu Hofman>
 I have a last minute scheduling constraint. Please let me know if it can or cannot be accommodated: https://github.com/tc39/agendas/pull/2167
 
-[14:06:24.0992] <Mathieu Hofman>
+[21:06:24.992] <Mathieu Hofman>
 And really sorry about that
 
-[16:03:45.0342] <Chris de Almeida>
+[23:03:45.342] <Chris de Almeida>
 as per the above, the schedule has shifted around a bit
 
 
 2026-09-30
-[17:56:14.0022] <Chris de Almeida>
+[00:56:14.022] <Chris de Almeida>
 WHO AMONGS'T'VE YOU IS WILLING TO STEP UP TO HELP WITH THE NOTES
 
-[17:56:18.0065] <Chris de Almeida>
+[00:56:18.065] <Chris de Almeida>
 reveal yourselves 
 
-[18:25:45.0921] <bakkot>
+[01:25:45.921] <bakkot>
 this timebox is not going to be close to sufficient, though the schedule currently does have 30 minutes of free space this session
 
-[18:28:37.0080] <Chris de Almeida>
+[01:28:37.080] <Chris de Almeida>
 true, but that's sort a false indicator that we can extend when we should not.  we can do a continuation if we have time later
 
-[18:35:44.0893] <rkirsling>
+[01:35:44.893] <rkirsling>
 huh, didn't realize that was a way to remove an event listener
 
-[18:37:02.0040] <Chris de Almeida>
+[01:37:02.040] <Chris de Almeida>
 which way specifically?
 
-[18:37:54.0918] <rkirsling>
+[01:37:54.918] <rkirsling>
 to pass an AbortSignal to addEventListener
 
-[18:39:27.0822] <rkirsling>
+[01:39:27.822] <rkirsling>
 I guess that would ease the burden of having to hold onto the reference to the handler so that you can remove it later?
 
-[18:41:37.0509] <Lea Verou>
+[01:41:37.509] <Lea Verou>
 I'm kind of meta-excited about this proposal because of the precedent it establishes of pulling things in that should _really_ have been in TC39 to begin with. What's next? 😀 Maybe import maps? 😀 The sky is the limit! 😀😇
 
-[18:43:49.0098] <Lea Verou>
+[01:43:49.098] <Lea Verou>
 (maybe this should have been posted in TDZ, not sure, still figuring out the split)
 
-[18:45:24.0348] <rkirsling>
+[01:45:24.348] <rkirsling>
 nah it's relevant to the current topic and not just a joke, so this is the right place
 
-[18:47:34.0390] <Olivier Flückiger>
-oh sure. the question is always, if the mere possibility of the uncommon case blocks optimizations, or if we can somehow speculate it out of the way. answer is not always clear, often it's a bit of both.
+    [1 new message in thread from 2026-09-29, see threads/2026-09-29-03.txt]
 
-[18:49:54.0658] <Justin Ridgewell>
+[01:49:54.658] <Justin Ridgewell>
 I literally wanted an abort signal in a `Promise.all()` earlier today.
 
-[18:50:37.0266] <Justin Ridgewell>
+[01:50:37.266] <Justin Ridgewell>
 And got around it by doing `race([all(…), cancelablePromise])`
 
-[18:56:48.0566] <Ashley Claymore>
+[01:56:48.566] <Ashley Claymore>
 I think signal to `Promise.all` makes sense. I just hope people don't read it as the signal magically being passed into the work that the promises represent.
 
-[18:57:16.0599] <ljharb>
+[01:57:16.599] <ljharb>
 (some examples: abortcontroller, import maps, observable, structured clone…)
 
-[18:57:32.0311] <peetk>
+[01:57:32.311] <peetk>
 it's too bad <EOM> comes at the end of the message because it's clearly hard for chairs to catch it extemporaneously
 
-[18:58:22.0534] <Ashley Claymore>
+[01:58:22.534] <Ashley Claymore>
 `<NNTS>{msg}</NNTS>` (no need to speak)
 
-[18:58:23.0889] <Jesse (🇯🇵)>
+[01:58:23.889] <Jesse (🇯🇵)>
 `<no-need-to-speak>+1</no-need-to-speak>`
 
-[18:58:35.0793] <Jesse (🇯🇵)>
+[01:58:35.793] <Jesse (🇯🇵)>
 jinx!
 
-[18:58:39.0662] <Rob Palmer>
+[01:58:39.662] <Rob Palmer>
 feel like sending a TCQ PR to add this as a structured field?
 
-[18:58:42.0968] <Richard Gibson>
+[01:58:42.968] <Richard Gibson>
 🙊
 
-[18:59:30.0320] <Rob Palmer>
+[01:59:30.320] <Rob Palmer>
 (I should say, anyone could do this)
 
-[19:01:08.0859] <Ashley Claymore>
-(👏 in rooms)
+[02:01:08.859] <Ashley Claymore>
+(👏 in room)
 
-[19:01:14.0510] <Ashley Claymore>
-* (👏 in room)
-
-[19:01:45.0995] <Chris de Almeida>
+[02:01:45.995] <Chris de Almeida>
 that would be a good feature!
 
-[19:03:29.0679] <rkirsling>
-interesting, `[(]` as a way to avoid using a backslash
+[02:03:29.679] <rkirsling>
+interesting, `[(]` as a way to avoid using a backslash in a regex
 
-[19:03:41.0194] <bakkot>
+[02:03:41.194] <bakkot>
 I glossed over it briefly, but I do really think we're missing a way to unregister a `.then` call, and passing a `{ signal }` argument does seem like the obvious way to do it if we have AbortSignal in the language
 
-[19:03:41.0531] <rkirsling>
-* interesting, `[(]` as a way to avoid using a backslash in a regex
-
-[19:04:21.0607] <bakkot>
+[02:04:21.607] <bakkot>
 for example, if you're doing a `Promise.race`, that adds handlers to all the Promises, and then those (per spec) all stick around until all the Promises have settled even though none of them do anything after the first
 
-[19:04:34.0091] <rbuckton>
+[02:04:34.091] <rbuckton>
 @erights Mark Miller (Agoric) MM: One of the original reasons for sync callbacks was related to this quote from Dean Tribble that is reposted in the README for the cancellation proposal:
 
 > Cancellation is a race
@@ -1578,31 +1216,31 @@ for example, if you're doing a `Promise.race`, that adds handlers to all the Pro
 
 Another reason for sync notification is that it ensures an entire cancellation graph can be set to the canceled/aborted state all at once, rather than incrementally as each notification triggers cancellation of a linked signal.
 
-[19:04:37.0649] <bakkot>
+[02:04:37.649] <bakkot>
 in principle a _really_ clever engine could optimize those out but no one does
 
-[19:05:29.0333] <sffc>
+[02:05:29.333] <sffc>
 As a note taker: There's a 5-10 second delay on the transcription bot, but rapid back-and-forths can have multiple changes of speaker within that time, and the transcription bot adds line breaks between speakers 80-90% of the time but not 100% of the time
 
-[19:06:51.0966] <sffc>
+[02:06:51.966] <sffc>
 The comments are sometimes one-word comments like "yeah" and "no" and "i guess" which have very different interpretations and seem important to attribute correctly but are sometimes difficult to hear
 
-[19:07:43.0435] <rbuckton>
+[02:07:43.435] <rbuckton>
 IMO, we should be able to pass a signal to `new Promise(init, { signal })`, `Promise.prototype.then(onfulfill, onreject, { signal })` (and `catch`, `finally`), `Promise.resolve(value, { signal })`, `Promise.all(iter, { signal })`, and many other places.
 
-[19:09:57.0665] <bakkot>
+[02:09:57.665] <bakkot>
 for the `new Promise` one, you can always just pass the signal to `init` directly, right?
 
-[19:10:34.0626] <bakkot>
+[02:10:34.626] <bakkot>
 for `Promise.resolve`, you just mean that if `value` is a thenable it forwards the signal to `value.then(f, r, { signal })`? or something else
 
-[19:10:53.0702] <bakkot>
+[02:10:53.702] <bakkot>
 but yes, agreed re `then`/`catch`/all` etc
 
-[19:11:16.0953] <sffc>
+[02:11:16.953] <sffc>
 I primarily use my ultra-short-term memory of the sound of the voice when attributing comments, but this isn't 100% accurate, so when it fails I fall back to context of the conversation, but that also isn't 100% accurate.
 
-[19:11:39.0207] <Mathieu Hofman>
+[02:11:39.207] <Mathieu Hofman>
 > <@rbuckton:matrix.org> @erights Mark Miller (Agoric) MM: One of the original reasons for sync callbacks was related to this quote from Dean Tribble that is reposted in the README for the cancellation proposal:
 > 
 > > Cancellation is a race
@@ -1612,361 +1250,319 @@ I primarily use my ultra-short-term memory of the sound of the voice when attrib
 
 I don't particularly read that quote as requiring sync callback, but requiring some sync way of reading the cancelled state
 
-[19:12:54.0354] <sffc>
+[02:12:54.354] <sffc>
 What would help for note-taking is if speakers could wait until the other speaker could finish a sentence, and speak in complete sentences. Mid-sentence breaks are the hardest to track
 
-[19:12:58.0951] <bakkot>
+[02:12:58.951] <bakkot>
 Mathieu Hofman sometimes the thing that is scheduling work cannot be modified to read from the signal itself, and needs to be actively notified, which you do by adding an abort callback to the signal and having that callback notify the thing scheduling work
 
-[19:13:09.0085] <rbuckton>
+[02:13:09.085] <rbuckton>
 Passing the signal to `new Promise` itself allows the runtime to affect how `.then` registrations occur. Passing the signal to `Promise.resolve()` affects how it handles adoption of a Promise passed as the value.
 
-[19:14:00.0521] <bakkot>
+[02:14:00.521] <bakkot>
 say more about "allows the runtime to affect how `.then` registrations occur"?
 
-[19:14:31.0195] <bakkot>
+[02:14:31.195] <bakkot>
 (or feel free not to, I might forget by the time this becomes relevant again, which will be a while)
 
-[19:18:18.0720] <rbuckton>
+[02:18:18.720] <rbuckton>
 If you abort a signal attached to the promise constructor before any `.then` registrations are made, then you can immediately reject the promise from the outside and use the fast path for new registrations via `.then` (i.e., enqueue promise jobs directly rather than queuing them in [[PromiseFulfillReactions]]/[[PromiseRejectReactions]]).
 
-[19:19:37.0948] <rbuckton>
+[02:19:37.948] <rbuckton>
 Or, if we don't reject canceled promises, we can have a different fast path for never-resolving promises. It depends on what behavior we would adopt for `.all`, et al.
 
-[19:23:15.0315] <rbuckton>
+[02:23:15.315] <rbuckton>
 One of the big features I wanted for cancellation/abortcontroller was having a fast path to release memory held by closures: For a cancellation graph, a way to "close"/"dispose" the graph to indicate it will never be canceled, so registered callbacks can be dropped. For Promises, a way to propagate cancellation so that registered continuations can be dropped, though that depends on whether cancellation is silent (never resolves) or noisy (rejects).
 
-[19:24:02.0110] <bakkot>
+[02:24:02.110] <bakkot>
 I think it's gotta reject, never-settling Promises are very bad
 
-[19:25:38.0414] <rbuckton>
+[02:25:38.414] <rbuckton>
 bakkot: We can maybe get around the `DOMException` thing by specifying that an ES `AbortController` must take a reason when you abort? DOM layering could make it optional and create `DOMException` in those cases.
 
-[19:26:46.0189] <ljharb>
+[02:26:46.189] <ljharb>
 i'm confused how parsing bigint literals wouldn't be easier than parsing number literals, since fewer things are valid?
 
-[19:29:00.0087] <Olivier Flückiger>
+[02:29:00.087] <Olivier Flückiger>
 it's not immediately clear if the result will be integral
 
-[19:29:12.0972] <Olivier Flückiger>
+[02:29:12.972] <Olivier Flückiger>
 you first need to find the exponent
 
-[19:29:25.0702] <Olivier Flückiger>
+[02:29:25.702] <Olivier Flückiger>
 then depending on the exponent parse from the start
 
-[19:29:42.0643] <ljharb>
+[02:29:42.643] <ljharb>
 ah so the issue isn't with the parsing exactly, it's that at the stage you'd want to early error, you haven't necessarily computed the numeric value yet?
 
-[19:29:57.0184] <ljharb>
+[02:29:57.184] <ljharb>
 (meaning, with Number literals you don't have to compute the actual value until runtime?)
 
-[19:30:17.0252] <Richard Gibson>
+[02:30:17.252] <Richard Gibson>
 I generally find enclosing brackets to be more readable than backslash prefixes (and am aware that this is a minority preference)
 
-[19:30:34.0262] <Jesse (🇯🇵)>
-for negative exponents, a bit more work is required; but if only non-negative exponents, I guess it should be required (comparing the length of the string before the `e` with the Number value of the exponent)
+[02:30:34.262] <Jesse (🇯🇵)>
+for negative exponents, a bit more work is required; but if only non-negative exponents are supported, I guess it should be fairly easy (comparing the length of the string before the `e` with the Number value of the exponent)
 
-[19:30:43.0045] <Jesse (🇯🇵)>
-* for negative exponents, a bit more work is required; but if only non-negative exponents are supported, I guess it should be required (comparing the length of the string before the `e` with the Number value of the exponent)
-
-[19:31:16.0556] <rkirsling>
+[02:31:16.556] <rkirsling>
 not sure about readability but I could see it being nice to avoid the situation where you need to escape a backslash
 
-[19:31:17.0172] <Jesse (🇯🇵)>
+[02:31:17.172] <Jesse (🇯🇵)>
 I generally use `[.]`
 
-[19:33:12.0869] <Chris de Almeida>
+[02:33:12.869] <Chris de Almeida>
 is there still popping sound on the audio for remote folk?
 
-[19:33:59.0656] <Jesse (🇯🇵)>
-* for negative exponents, a bit more work is required; but if only non-negative exponents are supported, I guess it should be fairly easy (comparing the length of the string before the `e` with the Number value of the exponent)
-
-[19:38:36.0471] <rbuckton>
+[02:38:36.471] <rbuckton>
 `{ objectPrototype: "null" | "default", arrayPrototype: "default" }`, never give another option for `arrayPrototype`?
 
-[19:40:58.0422] <sffc>
+[02:40:58.422] <sffc>
 ljharb keith_miller your comments got merged together and I wasn't confident where to break them, ptal: JHD/KM mixed transcription: It's not necessarily that it has to be functionally identical. It's that it's a weird inconsistency if it can't be. I mean, how would you even how would it even make sense? No, that's what I mean. It wouldn't. But the. But then you can use it to the extent that it makes sense but you can't use it beyond the point that it makes sense. But like if you typed your import attribute and you put something that in code would reference an object like array.prototype or something, and then you get a SyntaxError. That's just weird and confusing, I think. And that doesn't come into play if it's a Boolean.
 
-[19:45:37.0646] <rkirsling>
+[02:45:37.646] <rkirsling>
 ljharb: can't "null object" just refer to `null` itself?
 
-[19:46:03.0809] <ljharb>
-i can see that reading, but no, because null is famously not an object despite what typeof says
+[02:46:03.809] <ljharb>
+i can see that reading, but no, because null is famously not an object despite what typeof says (like, it's probably one of the most known things about JS among practitioners)
 
-[19:46:07.0649] <Mathieu Hofman>
+[02:46:07.649] <Mathieu Hofman>
 > <@bakkot:matrix.org> Mathieu Hofman sometimes the thing that is scheduling work cannot be modified to read from the signal itself, and needs to be actively notified, which you do by adding an abort callback to the signal and having that callback notify the thing scheduling work
 
 Ok so the argument is that some existing code is already expecting a push model, so there is just no way change it to accept a pull style check, even though internally something has to bottom out at a "have I been interrupted yet".
 
-[19:46:21.0846] <bakkot>
+[02:46:21.846] <bakkot>
 that is one argument among several, yes
 
-[19:46:31.0004] <ljharb>
-* i can see that reading, but no, because null is famously not an object despite what typeof says (like, it's probably one of the most known things about JS among practitioners)
-
-[19:56:10.0977] <Ashley Claymore>
+[02:56:10.977] <Ashley Claymore>
 Really cool to see all 3 major engines discuss and get consensus on that issue
 
-[19:56:23.0055] <Richard Gibson>
+[02:56:23.055] <Richard Gibson>
 ooh, or more legibly at small size: 😶
 
-[19:57:34.0072] <waldemar>
+[02:57:34.072] <waldemar>
 Heh, I just upgraded to Firefox 157 and now Google Docs gives me an infinite error loop when I try to access the notes. Not sure if the two are correlated.,
 
-[20:31:08.0772] <bakkot>
+[03:31:08.772] <bakkot>
 ooh, interesting thought. I think in practice it would be unfortunate if code could not rely on `.abort()` working? and checking for `.name === 'AbortError'` is a common pattern it would be nice to ensure people could keep using. but, something to consider, for sure
 
-[20:58:39.0993] <Chris de Almeida>
+[03:58:39.993] <Chris de Almeida>
 _taps the sign_  ☝️
 
-[21:02:13.0931] <waldemar>
+[04:02:13.931] <waldemar>
 Just a coincidence. Also started happening in Firefox 156 for our notes document.
 
-[21:04:23.0079] <bakkot>
+[04:04:23.079] <bakkot>
 another important reason the callback needs to be sync is that cancellation fundamentally does not have anything to do with asynchronous code. it is entirely reasonable to have a purely synchronous code where you need to do cancellation; for example, you could have a task queue (of synchronous tasks) that various tasks push other tasks to, and you want the ability for one task to cancel specific other tasks sometimes (i.e., to remove them from the queue; if the tasks are themselves aware of the signal they can poll it once they're initiated if they remember to do so, but this now requires intrusive modifications and is also less efficient). AbortSignal is the natural way to do this. and since there is no async _at all_ in this world, having cancellation be deferred to the next tick would make it totally useless.
 
-[21:09:08.0923] <keith_miller>
-bakkot: Our Web Platform folks ok'd moving AbortController
+[04:09:08.923] <keith_miller>
+bakkot: Our Web Platform folks ok'd moving AbortController, in theory.
 
-[21:09:37.0234] <keith_miller>
-* bakkot: Our Web Platform folks ok'd moving AbortController, in theory
-
-[21:09:41.0083] <keith_miller>
-* bakkot: Our Web Platform folks ok'd moving AbortController, in theory.
-
-[21:38:17.0215] <hax (HE Shi-Jun)>
+[04:38:17.215] <hax (HE Shi-Jun)>
 I still worry about changing scoping rule, even it might be web compatible, such change will confuse AI agents at least some years~ 😅
 
-[21:39:00.0547] <ljharb>
-bakkot: `private #x` is what's changing how `#x = 2` works in the class body already. what's wrong with removing the "duplicate field installation" error in that case also?
+[04:39:00.547] <ljharb>
+bakkot: `private #x` is what's changing how `#x = 2` works in the class body already (because it's not creating a brand new field, in that case) - so "changing how private fields work" is already true. what's wrong with removing the "duplicate field installation" error in that case also?
 
-[21:40:37.0378] <ljharb>
-* bakkot: `private #x` is what's changing how `#x = 2` works in the class body already (because it's not creating a brand new field, in that case) - so "changing how private fields work" is already true. what's wrong with removing the "duplicate field installation" error in that case also?
-
-[21:45:36.0777] <bakkot>
+[04:45:36.777] <bakkot>
 In principle we could also make other changes, but I fought for duplicate installation being an error originally and I don't want to change it
 
-[21:45:49.0424] <bakkot>
+[04:45:49.424] <bakkot>
 I think that that error is good
 
-[21:45:54.0413] <waldemar>
+[04:45:54.413] <waldemar>
 Concatenating code was just an illustrative example; the scoping problem exists without naive concatenation.
 
-[21:45:59.0381] <Justin Ridgewell>
+[04:45:59.381] <Justin Ridgewell>
 I think this will be a bigger web compat risk
 
-[21:46:19.0615] <ljharb>
+[04:46:19.615] <ljharb>
 it'd be new code, compat risk should be impossible
 
-[21:46:33.0080] <ljharb>
+[04:46:33.080] <ljharb>
 right but that always exists for any bindings, no?
 
-[21:46:50.0797] <Justin Ridgewell>
+[04:46:50.797] <Justin Ridgewell>
 No, it'd fundamentally change `class WeakMap { #inner = … }`
 
-[21:47:10.0794] <ljharb>
-typing `private #inner`; already does that
+[04:47:10.794] <ljharb>
+typing `private #inner`; already fundamentally changes it
 
-[21:47:11.0161] <waldemar>
+[04:47:11.161] <waldemar>
 For lexically scoped bindings the problem doesn't arise.
 
-[21:47:41.0084] <bakkot>
+[04:47:41.084] <bakkot>
 your proposal would either change the semantics of existing code, or would be making `private #x` a different kind of thing than existing private fields
 
-[21:47:43.0919] <ljharb>
-* typing `private #inner`; already fundamentally changes it
-
-[21:47:49.0217] <bakkot>
+[04:47:49.217] <bakkot>
 I really do not want to have two different kinds of private fields
 
-[21:47:50.0802] <waldemar>
+[04:47:50.802] <waldemar>
 An outer scope can't pluck a variable out of an inner scope.
 
-[21:48:17.0392] <ljharb>
-it would change the semantics of `#x = 1` from "error if the field is there, install the field, assign the field" to "install the field if it is not already there, assign the field". that's a pretty small chanbge
+[04:48:17.392] <ljharb>
+it would change the semantics of `#x = 1` from "error if the field is there, install the field, assign the field" to "install the field if it is not already there, assign the field". that's a pretty small change
 
-[21:48:21.0376] <ljharb>
-* it would change the semantics of `#x = 1` from "error if the field is there, install the field, assign the field" to "install the field if it is not already there, assign the field". that's a pretty small change
-
-[21:48:32.0914] <ljharb>
+[04:48:32.914] <ljharb>
 i understand you don't want it. but i don't think there's any technical reason we couldn't do it
 
-[21:48:33.0188] <bakkot>
+[04:48:33.188] <bakkot>
 waldemar: my model is that this is still lexically scoped, it's just that, for convenience, `class { #x }` in a scope which doesn't already have one introduces the name into the class body's scope
 
-[21:49:00.0200] <bakkot>
+[04:49:00.200] <bakkot>
 yes, it's a change we could make, but I agree with Justin Ridgewell that it's a much bigger web compat risk
 
-[21:49:13.0479] <bakkot>
+[04:49:13.479] <bakkot>
 people are relying on that error
 
-[21:49:29.0122] <ljharb>
+[04:49:29.122] <ljharb>
 something that requires new syntax *can not possibly be* a web compat risk. because no existing code uses `private #x`
 
-[21:49:46.0931] <ljharb>
+[04:49:46.931] <ljharb>
 it could arguably be a refactoring hazard if they add that. but that's not "web compat"
 
-[21:50:14.0625] <ljharb>
+[04:50:14.625] <ljharb>
 (and "refactoring hazard" might be a dealbreaker for it, sure - just clarifying "web compat")
 
-[21:50:37.0332] <bakkot>
+[04:50:37.332] <bakkot>
 again, your proposal would change the semantics of _existing code_
 
-[21:50:50.0141] <bakkot>
+[04:50:50.141] <bakkot>
 because _existing code_ already has `#x = 1`
 
-[21:51:01.0360] <ljharb>
+[04:51:01.360] <ljharb>
 only when existing code is edited to add `private`
 
-[21:51:16.0613] <ljharb>
+[04:51:16.613] <ljharb>
 and even as proposed, that DOES change the semantics of that existing code
 
-[21:51:24.0624] <waldemar>
+[04:51:24.624] <waldemar>
 To make it lexically scoped, everyone would have to get into the habit of writing `class { private #x; #x }` instead of `class {#x}` whenever they're not using an outer-scope #x.
 
-[21:51:27.0973] <ljharb>
-it changes it from "make a new field" to "reuse the declared field"
+[04:51:27.973] <ljharb>
+it changes it from "make a new field" to "reuse the declared field". "changing the semantics of existing code when you type the new thing" is how every syntax proposal _works_, that's not "web compat"
 
-[21:51:53.0330] <bakkot>
+[04:51:53.330] <bakkot>
 so your proposal is that fields declared with `private #x` would work differently than fields declared in the current way? that's the other arm of my fork above; I do not want to have two different kinds of private fields
 
-[21:51:55.0818] <ljharb>
-* it changes it from "make a new field" to "reuse the declared field". "changing the semantics of existing code when you type the new thing" is how every syntax proposal _works_, that's not "web compat"
-
-[21:52:16.0775] <ljharb>
+[04:52:16.775] <ljharb>
 no, the field would *work* the same way. only the `#x = 1` line in the class body, which is already doing something different, would do something else different
 
-[21:52:41.0262] <ljharb>
-once installed it's identical. the change i'm suggesting is only in the line that's creating and installing it on a class instance
+[04:52:41.262] <ljharb>
+once installed it's identical. the change i'm suggesting is only in the line that's creating and installing it on a class instance (which, your proposal already changes)
 
-[21:52:48.0023] <bakkot>
+[04:52:48.023] <bakkot>
 right, so, you'd be changing the semantics of existing code, which can therefore be a web compat risk
 
-[21:52:49.0745] <ljharb>
-* once installed it's identical. the change i'm suggesting is only in the line that's creating and installing it on a class instance (which, your proposal already changes)
-
-[21:52:53.0121] <Justin Ridgewell>
+[04:52:53.121] <Justin Ridgewell>
 Would it help if we allowed `private #x; class { private #x }`, so you can preemptively declare that I don't want to share the outer?
 
-[21:52:53.0745] <ljharb>
+[04:52:53.745] <ljharb>
 no
 
-[21:52:58.0848] <bakkot>
+[04:52:58.848] <bakkot>
 I have argued that the specific change I want to make is likely to be web compat
 
-[21:53:04.0209] <ljharb>
+[04:53:04.209] <ljharb>
 "existing code" requires not editing it
 
-[21:53:05.0590] <bakkot>
+[04:53:05.590] <bakkot>
 I think the specific change you want to make is much less likely to be web compat
 
-[21:53:11.0223] <ljharb>
+[04:53:11.223] <ljharb>
 using `private` means it's not pre-existing code anymore
 
-[21:53:23.0889] <bakkot>
+[04:53:23.889] <bakkot>
 I  am not at all talking about examples with `private` and am very confused why you think I am
 
-[21:53:35.0247] <ljharb>
+[04:53:35.247] <ljharb>
 i'm not suggesting changing things in the absence of `private`?
 
-[21:53:41.0500] <ljharb>
+[04:53:41.500] <ljharb>
 i'm saying *only when `private` exists* this change should happen
 
-[21:53:49.0206] <ljharb>
-thus, impossible to be web compatible.
+[04:53:49.206] <ljharb>
+thus, impossible to be web incompatible.
 
-[21:53:51.0062] <ljharb>
-* thus, impossible to be web incompatible.
-
-[21:54:02.0128] <ljharb>
+[04:54:02.128] <ljharb>
 it would continue working the same if you don't use a private declaration
 
-[21:54:22.0389] <bakkot>
+[04:54:22.389] <bakkot>
 right, ok, so your proposal is to have two different kinds of private fields
 
-[21:54:23.0282] <ljharb>
+[04:54:23.282] <ljharb>
 (and if you use one, the semantics are ALREADY changing, so this is just another change)
 
-[21:54:24.0500] <bakkot>
+[04:54:24.500] <bakkot>
 I do not want to have that
 
-[21:54:26.0838] <ljharb>
+[04:54:26.838] <ljharb>
 no
 
-[21:54:29.0935] <ljharb>
+[04:54:29.935] <ljharb>
 the field is the same
 
-[21:54:38.0297] <Justin Ridgewell>
+[04:54:38.297] <Justin Ridgewell>
 I think the biggest mistake that we made recently was allowing `class { #x }` instead of `class { private #x }`
 
-[21:54:43.0932] <ljharb>
-the syntactic line in the class body that you are already changing the semantics of would have an additional semantic change
+[04:54:43.932] <ljharb>
+the syntactic line in the class body that you are already changing the semantics of would have an additional semantic change. neither change alters how private fields work (it's not a private field til it's installed)
 
-[21:54:55.0525] <ljharb>
-* the syntactic line in the class body that you are already changing the semantics of would have an additional semantic change. neither change alters how private fields work
-
-[21:54:55.0742] <Olivier Flückiger>
+[04:54:55.742] <Olivier Flückiger>
 that would be extremely confusing if private property declarations would be context dependent
 
-[21:55:02.0192] <ljharb>
-* the syntactic line in the class body that you are already changing the semantics of would have an additional semantic change. neither change alters how private fields work (it's not a private field til it's installed)
-
-[21:55:06.0214] <ljharb>
+[04:55:06.214] <ljharb>
 they already are!
 
-[21:55:20.0937] <ljharb>
+[04:55:20.937] <ljharb>
 the presence of `private #x` changes how things work
 
-[21:55:21.0068] <Olivier Flückiger>
+[04:55:21.068] <Olivier Flückiger>
 no, they are not
 
-[21:55:34.0242] <ljharb>
+[04:55:34.242] <ljharb>
 if it didn't then the proposal wouldn't do anything
 
-[21:55:51.0995] <Olivier Flückiger>
+[04:55:51.995] <Olivier Flückiger>
 the `private` changes the place of declaration.
 
-[21:56:10.0508] <Olivier Flückiger>
+[04:56:10.508] <Olivier Flückiger>
 it does not change what `#x =1` means
 
-[21:56:21.0351] <ljharb>
+[04:56:21.351] <ljharb>
 `class { #x = 1 } class { #x = 1 }` has two distinct private fields. `private #x; class { #x = 1 } class { #x = 1 }` has one. that is a semantic change based on the presence of the declaration
 
-[21:56:23.0903] <ljharb>
+[04:56:23.903] <ljharb>
 it does
 
-[21:56:35.0229] <ljharb>
+[04:56:35.229] <ljharb>
 because in the first, it means "make a new distinct field" and in the second it means "reuse the existing one"
 
-[21:56:39.0199] <ljharb>
+[04:56:39.199] <ljharb>
 that is a change of what it means
 
-[21:57:49.0916] <ljharb>
-(concretely there is almost certainly a spec delta in the part of the spec that installs private fields as a result of the proposal *because the semantics change*)
+[04:57:49.916] <ljharb>
+(concretely there is almost certainly a normative spec delta in the part of the spec that installs private fields as a result of the proposal _because the semantics change_)
 
-[21:58:00.0962] <ljharb>
-* (concretely there is almost certainly a normative spec delta in the part of the spec that installs private fields as a result of the proposal _because the semantics change_)
-
-[21:58:10.0200] <Olivier Flückiger>
+[04:58:10.200] <Olivier Flückiger>
 `class { #x = 1 }` means:
 1. declare a private name
 2. create a private propety with that name
 3. assign it to 1 
 `private #x; class { #x = 1 }` syntactically moves 1
 
-[21:58:20.0537] <ljharb>
+[04:58:20.537] <ljharb>
 yes that is a semantics change
 
-[21:58:36.0327] <ljharb>
+[04:58:36.327] <ljharb>
 because it makes *a change* to that 3-item list
 
-[21:58:50.0363] <ljharb>
+[04:58:50.363] <ljharb>
 i'm really confused how this is confusing
 
-[21:59:03.0908] <ljharb>
+[04:59:03.908] <ljharb>
 that list is the semantics. that list changes. ∴ it is a semantics change
 
-[21:59:25.0572] <bakkot>
+[04:59:25.572] <bakkot>
 ljharb: 
 
 ```
@@ -1988,111 +1584,111 @@ stamp(obj, 1);
 stamp(obj, 2); // error
 ```
 
-[21:59:42.0704] <bakkot>
+[04:59:42.704] <bakkot>
 is your proposal:
 - this stops erroring?
 - or, if you put `private #x` at the top, now it stops erroring?
 
-[21:59:48.0641] <bakkot>
+[04:59:48.641] <bakkot>
 for the first, I think there is a web compat risk
 
-[21:59:49.0035] <ljharb>
+[04:59:49.035] <ljharb>
 the latter
 
-[21:59:59.0132] <ljharb>
+[04:59:59.132] <ljharb>
 the former would indeed be a web compat risk which is why i never suggested it
 
-[22:00:02.0588] <bakkot>
+[05:00:02.588] <bakkot>
 for the second, I think it would be very bad if that error was dependent on whether the field was declared with `private #x` or not
 
-[22:00:08.0974] <Olivier Flückiger>
+[05:00:08.974] <Olivier Flückiger>
 one is changing the scoping rules in the parser. the other is changing runtime behavior based on context. I would really not want the latter
 
-[22:00:10.0432] <ljharb>
+[05:00:10.432] <ljharb>
 why?
 
-[22:00:14.0840] <bakkot>
+[05:00:14.840] <bakkot>
 because I do not think it makes sense for that error to depend on how the name was declared
 
-[22:00:21.0017] <ljharb>
+[05:00:21.017] <ljharb>
 ok but those are still both "semantics"
 
-[22:00:45.0574] <ljharb>
+[05:00:45.574] <ljharb>
 why? changing between var/let/const - ie, how vars are declared - makes context-dependent errors
 
-[22:00:46.0664] <Justin Ridgewell>
+[05:00:46.664] <Justin Ridgewell>
 This feels very much like the protected override bug we had in Backbone
 
-[22:01:03.0954] <bakkot>
+[05:01:03.954] <bakkot>
 those are _different kinds of variables_
 
-[22:01:09.0640] <bakkot>
+[05:01:09.640] <bakkot>
 and I do not want there to be different kinds of private fields
 
-[22:01:16.0218] <Justin Ridgewell>
+[05:01:16.218] <Justin Ridgewell>
 If you try to override the same field in a subclass, it's not going to be the one that's present during the parent's constructor execution.
 
-[22:01:33.0655] <Justin Ridgewell>
+[05:01:33.655] <Justin Ridgewell>
 I think it's an error to try and override the field in the subclass at all.
 
-[22:02:32.0887] <bakkot>
+[05:02:32.887] <bakkot>
 yes
 
-[22:02:47.0916] <ljharb>
+[05:02:47.916] <ljharb>
 hm
 
-[22:03:26.0385] <Justin Ridgewell>
+[05:03:26.385] <Justin Ridgewell>
 Given that, I really want Olivier's example to throw an error. It should error very loudly that the type of code you're attempting to write has a bug.
 
-[22:04:06.0521] <ljharb>
+[05:04:06.521] <ljharb>
 is `[#x] = 1` code this proposal would let you write?
 
-[22:04:20.0891] <bakkot>
+[05:04:20.891] <bakkot>
 nope
 
-[22:04:23.0552] <ljharb>
+[05:04:23.552] <ljharb>
 i think i saw that on the queue
 
-[22:04:31.0238] <bakkot>
+[05:04:31.238] <bakkot>
 (it was last time I presented it but that confused everyone a lot)
 
-[22:04:34.0076] <bakkot>
+[05:04:34.076] <bakkot>
 that was a suggestion
 
-[22:04:39.0870] <bakkot>
+[05:04:39.870] <bakkot>
 from danielrosenwasser I think
 
-[22:04:40.0260] <ljharb>
+[05:04:40.260] <ljharb>
 ok so you’d be forced to make one of the classes - but not the other - imperative?
 
-[22:05:05.0687] <bakkot>
+[05:05:05.687] <bakkot>
 yes, the one where you are only assigning to an existing field, rather than declaring it, would have to use the syntax that is only assignment, not declaring it
 
-[22:05:09.0078] <bakkot>
+[05:05:09.078] <bakkot>
 seems good to me
 
-[22:05:33.0004] <ljharb>
+[05:05:33.004] <ljharb>
 ok, I’m convinced. Thank you (i stand by all my clarifications tho)
 
-[22:06:13.0507] <Olivier Flückiger>
+[05:06:13.507] <Olivier Flückiger>
 Unpopular opinion: we have too small timeboxes! If we spend all the next topics time to talk here that is kinda bad for the conversation
 
-[22:06:33.0214] <bakkot>
+[05:06:33.214] <bakkot>
 I was considering making this one larger but I did already have > 3 hours on the agenda...
 
-[22:06:43.0754] <Mathieu Hofman>
+[05:06:43.754] <Mathieu Hofman>
 I never said anything about async code. My concern is about avoiding introducing new synchronous re-entrancy. If you have synchronous code doing cancellation, the receiving system handling the cancellation is not currently at the top of the stack (the triggering system of the abort is). What the callback does is ultimately modify some state in the system handling the abort. If that system is somewhere already on the call stack it needs to be capable of handling that state change when the stack unrolls to it, so checking for an abort state is already a requirement. Same story about entrypoints to the system, which must already check for aborted state. The only difference is how much "cleanup" you'd be able to do immediately vs when when the system checks for an aborted state. Concretely in your example, the queue loop can check the abort state of the signal associated with the task before executing it. I don't see how that requires any modification of the tasks themselves, or why that would be much less efficient than immediately removing the task from the queue.
 
-[22:06:49.0151] <ljharb>
+[05:06:49.151] <ljharb>
 nobody will mind a Kevin day
 
-[22:06:51.0619] <Michael Ficarra>
+[05:06:51.619] <Michael Ficarra>
 the process document is like that for a reason!
 
-[22:06:55.0914] <Michael Ficarra>
+[05:06:55.914] <Michael Ficarra>
 no time to explain because note taking
 
-[22:06:59.0835] <Justin Ridgewell>
+[05:06:59.835] <Justin Ridgewell>
 Under Jordan's suggestion:
 ```
 private #speak;
@@ -2117,170 +1713,140 @@ new Child(); // "parent"
 
 But if we kept the "can't install twice", this throws. I like the throwing.
 
-[22:07:16.0607] <bakkot>
+[05:07:16.607] <bakkot>
 Michael Ficarra I can take over for notes for a minute
 
-[22:07:53.0529] <rkirsling>
+[05:07:53.529] <rkirsling>
 on the present topic, I think `Symbol.for` is a terrible name and shouldn't be mimicked
 
-[22:09:05.0193] <rkirsling>
+[05:09:05.193] <rkirsling>
 (but I really like the proposal and want it to advance)
 
-[22:10:55.0743] <Chris de Almeida>
+[05:10:55.743] <Chris de Almeida>
 yes.. I always feel bad for presenters who have to follow a hotly debated topic that spills over into the chat for an extended period
 
-[22:11:09.0372] <Chris de Almeida>
+[05:11:09.372] <Chris de Almeida>
 I'm not sure how to solve for this though...
 
-[22:11:28.0750] <Michael Ficarra>
+[05:11:28.750] <Michael Ficarra>
 @softwarechris:matrix.org @aclaymore:matrix.org So on the Stage 2 wording, we intentionally want to add emphasis to the non-final nature of the proposal at that stage because the primary purpose of that explanation is for communicating to the community. We had a lot of issues in the past with earlier wording that made things sound too much like a commitment. The community had a lot of trouble with misunderstandings of our proces in the past.
 
-[22:11:44.0028] <Michael Ficarra>
+[05:11:44.028] <Michael Ficarra>
 thanks @bakkot:matrix.org I will take back notes
 
-[22:12:02.0777] <Olivier Flückiger>
+[05:12:02.777] <Olivier Flückiger>
 maybe let attendees up/down vote timeboxes upfront :)
 
-[22:12:29.0961] <Michael Ficarra>
+[05:12:29.961] <Michael Ficarra>
 no!
 
-[22:13:55.0572] <bakkot>
+[05:13:55.572] <bakkot>
 in my example, the task queue does not need to have any awareness of signals at all, and there is no notion of signals being "associated with" a task
 
-[22:14:17.0569] <Michael Ficarra>
+[05:14:17.569] <Michael Ficarra>
 it is rude to assume what somebody is going to say based on their queue topic and then pre-reply to a strawman
 
-[22:14:39.0923] <ljharb>
+[05:14:39.923] <ljharb>
 why is that rude?
 
-[22:14:52.0870] <ljharb>
+[05:14:52.870] <ljharb>
 it doesn't interfere with their ability to still speak their item
 
-[22:15:03.0528] <Michael Ficarra>
+[05:15:03.528] <Michael Ficarra>
 because you're making a strawman
 
-[22:15:36.0880] <ljharb>
-i suppose if you're stating your interpretation of their comment as if it's fact, that'd be rude. but that's not requisite in pre-replying
+[05:15:36.880] <ljharb>
+i suppose if you're stating your interpretation of their comment as if it's fact, that'd be rude. but that's not inherent in pre-replying
 
-[22:16:00.0100] <ljharb>
-* i suppose if you're stating your interpretation of their comment as if it's fact, that'd be rude. but that's not inherent in pre-replying
-
-[22:17:08.0418] <Rob Palmer>
+[05:17:08.418] <Rob Palmer>
 regardless of whether it's rude - speculative queue entries risk being distracting by unnecessarily widening the conversation
 
-[22:17:18.0252] <ljharb>
+[05:17:18.252] <ljharb>
 that's certainly true
 
-[22:17:26.0090] <ljharb>
+[05:17:26.090] <ljharb>
 altho often the widening leads to useful discussion
 
-[22:18:43.0457] <bakkot>
+[05:18:43.457] <bakkot>
 not sure if serious, but re keith's point: throw if the object's keys are not in alphabetical order?
 
-[22:18:53.0289] <ljharb>
+[05:18:53.289] <ljharb>
 keith_miller: it's not just "insertion order" today tho; numeric keys get sorted already iirc?
 
-[22:18:59.0929] <bakkot>
+[05:18:59.929] <bakkot>
 would make it more annoying to use, but like... works ok
 
-[22:28:37.0310] <Olivier Flückiger>
+[05:28:37.310] <Olivier Flückiger>
 I think there the order is actually implementation defined
 
-[22:29:08.0429] <Justin Ridgewell>
+[05:29:08.429] <Justin Ridgewell>
 ^ We strongly defined the ordering of numeric keys and string keys
 
-[22:29:22.0441] <Justin Ridgewell>
+[05:29:22.441] <Justin Ridgewell>
 I remember that proposal
 
-[22:29:32.0745] <Olivier Flückiger>
+[05:29:32.745] <Olivier Flückiger>
 hmm, last time I looked there was more wiggle room than I expected
 
-[22:29:53.0979] <bakkot>
+[05:29:53.979] <bakkot>
 there's wiggle room if you change out the prototype while in the middle of a for-of or something
 
-[22:29:56.0297] <bakkot>
+[05:29:56.297] <bakkot>
 and in a few similar cases
 
-[22:30:05.0671] <Olivier Flückiger>
+[05:30:05.671] <Olivier Flückiger>
 ah, yes!
 
-[22:30:10.0424] <bakkot>
+[05:30:10.424] <bakkot>
 but in the case of an object that is not changing during enumeration, it's fully defined
 
-[22:30:16.0505] <Olivier Flückiger>
+[05:30:16.505] <Olivier Flückiger>
 deleting numeric keys while iterating
 
-[22:30:44.0214] <Olivier Flückiger>
+[05:30:44.214] <Olivier Flückiger>
 (was the thing I looked at)
 
-[22:32:15.0372] <Michael Ficarra>
+[05:32:15.372] <Michael Ficarra>
 reminder: the ♻️ button in TCQ has pre-saved messages that you can use (and add your own)
 
-[22:35:21.0912] <bakkot>
-I guess not being able to write `rgba` in that order is a moderately compelling reason not to go with my suggestion of throwing in on out-of-order keys
+[05:35:21.912] <bakkot>
+I guess not being able to write `"r" "g" "b" "a"` keys in that order is a moderately compelling reason not to go with my suggestion of throwing in on out-of-order keys
 
-[22:35:33.0318] <bakkot>
-* I guess not being able to write `"r" "g" "b" "a"` keys in that order is a moderately compelling reason not to go with my suggestion of throwing in on out-of-order keys
+[05:42:40.202] <ljharb>
+@erights Mark Miller (Agoric) MM: why must a composite's realm not be observable? all other objects' realm is unavoidably observable
 
-[22:42:40.0202] <ljharb>
-@erights Mark Miller (Agoric) MM: why must a composite's realm not be observable?
-
-[22:42:50.0370] <ljharb>
-* @erights Mark Miller (Agoric) MM: why must a composite's realm not be observable? all other objects' realm is unavoidably observable
-
-[22:43:17.0211] <Chip Morningstar>
+[05:43:17.211] <Chip Morningstar>
 If you require keys to be fed in in sorted order, then the first thing that will happen is somebody (probably several somebodies) will create an NPM package that wraps the Composite creator in something that makes a copy of the given object with its keys sorted. And then everybody will just use that, and complain about "why can't Composite just do this itself?"
 
-[22:43:35.0154] <bakkot>
+[05:43:35.154] <bakkot>
 also true yes
 
-[22:45:57.0604] <Olivier Flückiger>
+[05:45:57.604] <Olivier Flückiger>
 Did I miss that part where we established the exact argument for why it has to be cross realm?
 
-[22:46:32.0877] <Rob Palmer>
+[05:46:32.877] <Rob Palmer>
 as an observation, this feels like the closest we've ever been to *genuine* consensus on composites / r&t.
 
-[22:46:35.0799] <ljharb>
+[05:46:35.799] <ljharb>
 mark said something along the lines of "it's value-like, and values aren't tied to a realm" (i assume meaning primitives)
 
-[22:46:55.0372] <ljharb>
+[05:46:55.372] <ljharb>
 but it has properties, and can contain an object, which in turn likely points to a realm, so i'm still unclear on the requirement
 
-[22:48:01.0590] <ljharb>
-also if you need to take a composite from one realm and use it in another and hide the original realm, you could `Composite(Object.fromEntries(Object.entries(otherRealmComposite)))` before handing it out i guess?
+[05:48:01.590] <ljharb>
+also if you need to take a composite from one realm and use it in another and hide the original realm, you could `Composite({ ...otherRealmComposite })` before handing it out i guess?
 
-[22:48:16.0286] <ljharb>
-* also if you need to take a composite from one realm and use it in another and hide the original realm, you could `Composite({ ...otherRealmComposite })` before handing it out i guess?
-
-[22:48:58.0633] <Olivier Flückiger>
+[05:48:58.633] <Olivier Flückiger>
 Right, but to mee this sounds more like a matter of taste. It might not be nicely uniform, but not strong enough if there are hard problems with the alternative.
 
-[22:49:18.0036] <ljharb>
-so far i agree with that take
+[05:49:18.036] <ljharb>
+so far i agree with that take, but i'm hoping mark or his compatriots can clarify further
 
-[22:49:41.0664] <ljharb>
-* so far i agree with that take, but i'm hoping mark or his compatriots can clarify further
-
-[22:49:49.0841] <Olivier Flückiger>
+[05:49:49.841] <Olivier Flückiger>
 (and the hard problems are clearly there, requiring distributed GC...)
 
-[22:49:54.0998] <Ashley Claymore>
-alternative for sorting is two phase api:
-
-```
-const makeRGB = defineComposite("r", "g", "b");
-
-function RGB(o) {
-  return makeRGB(o.r, o.g, o.b);
-}
-
-
-RGB(...) -> #Composite { b: _, g: _, r: _  }
-```
-```
-
-[22:50:44.0587] <Ashley Claymore>
-* alternative for (always) sorting is two phase api:
+[05:49:54.998] <Ashley Claymore>
+alternative for (always) sorting is two phase api:
 
 ```
 const makeRGB = defineComposite("r", "g", "b");
@@ -2293,232 +1859,214 @@ function RGB(o) {
 RGB(...) -> #Composite { b: _, g: _, r: _  }
 ```
 
-[22:50:50.0623] <ljharb>
+[05:50:50.623] <ljharb>
 oof, unnamed args make that bad news bears imo
 
-[22:55:21.0876] <Mathieu Hofman>
+[05:55:21.876] <Mathieu Hofman>
 I'm a little tired and fuzzy on the specifics right now, so I'll try to clarify with Mark before replying.
 
-[22:57:06.0799] <Ashley Claymore>
-I can bring Composites to a TG5 meeting too if that helps
+[05:57:06.799] <Ashley Claymore>
+I can bring Composites to a ~~TG5~~ TG3 meeting too if that helps
 
-[22:57:17.0743] <Chris de Almeida>
+[05:57:17.743] <Chris de Almeida>
 TG5?  or TG3 ? or both?
 
-[22:57:27.0216] <Ashley Claymore>
+[05:57:27.216] <Ashley Claymore>
 All the TGs
 
-[22:57:32.0761] <Chris de Almeida>
+[05:57:32.761] <Chris de Almeida>
 nice
 
-[22:57:38.0288] <Ashley Claymore>
+[05:57:38.288] <Ashley Claymore>
 but yes TG3 sorry
 
-[22:57:49.0369] <Ashley Claymore>
-* I can bring Composites to a ~~TG5~~ TG3 meeting too if that helps
-
-[22:58:13.0436] <Jesse (🇯🇵)>
+[05:58:13.436] <Jesse (🇯🇵)>
 I imagine that TG4 is neutral on composites
 
-[23:00:19.0110] <Chris de Almeida>
+[06:00:19.110] <Chris de Almeida>
 ominous ☝️
 
-[23:02:42.0575] <James M Snell>
+[06:02:42.575] <James M Snell>
 I'm wondering what message did such that it had to be removed
 
-[23:03:08.0070] <Jesse (🇯🇵)>
+[06:03:08.070] <Jesse (🇯🇵)>
 I thought it was harmless
 
-[23:06:49.0707] <nicolo-ribaudo>
+[06:06:49.707] <nicolo-ribaudo>
 A message that belonged to TDZ and not here :P
 
-[23:19:24.0072] <Mathieu Hofman>
+[06:19:24.072] <Mathieu Hofman>
 Ok so I clarified things with Mark. keith_miller and Ashley Claymore 's description of the mechanism as a registry tied to the Composite "constructor" convinced him that same-realm interning is fine. He's actually asking that the mechanism be specified like that if possible, with the registry tied to the "constructor".
 
-[23:20:37.0216] <rkirsling>
+[06:20:37.216] <rkirsling>
 !
 
-[23:21:18.0627] <Ashley Claymore>
+[06:21:18.627] <Ashley Claymore>
 thanks Mathieu Hofman !
 
-[23:23:19.0683] <Chris de Almeida>
+[06:23:19.683] <Chris de Almeida>
 soooooo.... continuation?
 
-[23:25:55.0680] <James M Snell>
-I'm just catching up.. but if we can get the error code property proposal advanced then we have options there also. But I think it's not unreasonable to consider adding `AbortError` as an additional native error type such that `err.name === 'AbortError'` checks continue working even if `err instanceof DOMException` might not. The one thing I don't think we can necessarily do, however, is require that `abort()` always take a reason. There's way too much code out there that just calls `abort()` relying on the default reason.... we might be forced to just say that the default reason is an implementation specific detail
+[06:25:55.680] <James M Snell>
+I'm just catching up so sorry for throwing this in so late.. but if we can get the error code property proposal advanced then we have options there also. But I think it's not unreasonable to consider adding `AbortError` as an additional native error type such that `err.name === 'AbortError'` checks continue working even if `err instanceof DOMException` might not. The one thing I don't think we can necessarily do, however, is require that `abort()` always take a reason. There's way too much code out there that just calls `abort()` relying on the default reason.... we might be forced to just say that the default reason is an implementation specific detail
 
-[23:26:13.0566] <James M Snell>
-* I'm just catching up so sorry for throwing this in so late.. but if we can get the error code property proposal advanced then we have options there also. But I think it's not unreasonable to consider adding `AbortError` as an additional native error type such that `err.name === 'AbortError'` checks continue working even if `err instanceof DOMException` might not. The one thing I don't think we can necessarily do, however, is require that `abort()` always take a reason. There's way too much code out there that just calls `abort()` relying on the default reason.... we might be forced to just say that the default reason is an implementation specific detail
-
-[23:49:55.0988] <ljharb>
+[06:49:55.988] <ljharb>
 and yet, ES6 broke many such guarantees :-(
 
-[00:03:23.0920] <Christian Ulbrich>
+[07:03:23.920] <Christian Ulbrich>
 MM has a point, although personally I do not see so much use of the WeakX stuff.
 
-[00:04:07.0353] <ljharb>
+[07:04:07.353] <ljharb>
 nope, usage of weak stuff is probably super tiny
 
-[00:04:38.0377] <ljharb>
+[07:04:38.377] <ljharb>
 and i'd bet creation of a weakref in a loop that isn't preserved across loop iterations is an infinitesimal % of that
 
-[00:05:59.0931] <Christian Ulbrich>
+[07:05:59.931] <Christian Ulbrich>
 Still its guessing. bakkot had some numbers for his arguments, which makes deciding things easier...
 
-[00:07:08.0604] <Christian Ulbrich>
+[07:07:08.604] <Christian Ulbrich>
 bakkot: How did you do your measuring across the top 17k npm packages for the "private stuff"?
 
-[00:08:02.0996] <Michael Ficarra>
+[07:08:02.996] <Michael Ficarra>
 (last-ditch effort): @waldemarh:matrix.org can you check your DMs for a message from me?
 
-[00:08:29.0487] <Mathieu Hofman>
+[07:08:29.487] <Mathieu Hofman>
 Nicolo's audio is really bad for me, anyone else ?
 
-[00:08:51.0315] <peetk>
+[07:08:51.315] <peetk>
 sounds fine in the room
 
-[00:08:54.0591] <Christian Ulbrich>
+[07:08:54.591] <Christian Ulbrich>
 Mathieu Hofman: For us in the room it is good, albeit a bit creaky
 
-[00:08:55.0234] <Michael Ficarra>
+[07:08:55.234] <Michael Ficarra>
 I think this is better than usual for NRO's audio
 
-[00:17:20.0443] <keith_miller>
-Mathieu Hofman: I also thought about it a bit more, I don't think the global registry is actually a blocking problem. The composite itself doesn't have to know about the realm it's from (we can reuse the same logic we use for wasm objects)
+[07:17:20.443] <keith_miller>
+Mathieu Hofman: I also thought about it a bit more, I don't think the global registry is actually a blocking problem. The composite itself doesn't have to know about the realm it's from (we can reuse the same logic we use for wasm objects). That said, I would still mildly prefer a per-realm cache
 
-[00:17:28.0730] <nicolo-ribaudo>
+[07:17:28.730] <nicolo-ribaudo>
 I'm on a mac with airpods, I don't think I can make it better by changing _something_ in my setup
 
-[00:17:54.0484] <keith_miller>
-* Mathieu Hofman: I also thought about it a bit more, I don't think the global registry is actually a blocking problem. The composite itself doesn't have to know about the realm it's from (we can reuse the same logic we use for wasm objects). That said, I would still mildly prefer a per-realm cache
-
-[00:18:06.0405] <ljharb>
+[07:18:06.405] <ljharb>
 i expect the risk to be small but i strongly disagree that most people avoid defaults
 
-[00:18:21.0697] <ljharb>
+[07:18:21.697] <ljharb>
 the airbnb styleguide has always strongly recommended preferring them, as an example.
 
-[00:18:59.0792] <ljharb>
+[07:18:59.792] <ljharb>
 (and they were all equally compatible iirc; the only argument i'm aware of is that IDEs automatic refactoring chooses not to support defaults as well as names)
 
-[00:20:10.0559] <Christian Ulbrich>
+[07:20:10.559] <Christian Ulbrich>
 I would regard all "people do this or that" as personal view, because w/o data, this is what it is. Defaults have certain usages and in React eco system they have been used extensively in the past...
 
-[00:20:32.0872] <Mathieu Hofman>
+[07:20:32.872] <Mathieu Hofman>
 It sounded to me like a combination of packet latency and slight clipping of the microphone
 
-[00:21:36.0571] <Mathieu Hofman>
+[07:21:36.571] <Mathieu Hofman>
 actually it sounds like the echo cancellation going crazy, possibly because there is echo in the room?
 
-[00:29:43.0543] <ljharb>
-absolutely. but it's totally possible to have a reasonable guestimation of usage even without data. i just have lots of anecdata that supports wide usage of defaults
+[07:29:43.543] <ljharb>
+absolutely. but it's totally possible to have a reasonable guestimation of usage even without data. i just have lots of anecdata that supports wide (but not majority, certainly) usage of defaults
 
-[00:30:03.0247] <ljharb>
-* absolutely. but it's totally possible to have a reasonable guestimation of usage even without data. i just have lots of anecdata that supports wide (but not majority, certainly) usage of defaults
-
-[00:30:30.0607] <Justin Ridgewell>
+[07:30:30.607] <Justin Ridgewell>
 There was an issue when trying to default export with named exports from libraries. We had to invent the es module wrapper pattern and get all bundlers to agree to it.
 
-[00:30:41.0160] <ljharb>
+[07:30:41.160] <ljharb>
 ahh k
 
-[00:30:57.0451] <ljharb>
+[07:30:57.451] <ljharb>
 i think by the time ESM usage become truly widespread that was already in the past tho
 
-[00:31:09.0149] <Justin Ridgewell>
+[07:31:09.149] <Justin Ridgewell>
 Yah
 
-[00:31:14.0456] <ljharb>
-(both were way before 2015 either way)
+[07:31:14.456] <ljharb>
+(both were way before 2015, either way)
 
-[00:31:28.0292] <ljharb>
-* (both were way before 2015, either way)
-
-[00:31:55.0031] <ljharb>
+[07:31:55.031] <ljharb>
 (also, thanks for helping with that work; the wrapper pattern is far superior to the other coping mechanisms people were using)
 
-[00:32:56.0559] <Christian Ulbrich>
+[07:32:56.559] <Christian Ulbrich>
 ljharb: I distinctly meant the *"all"* part, **personal** input or input from a developer's (mine) or a library author (yours) perspective is always good.
 
-[00:34:52.0551] <hax (HE Shi-Jun)>
+[07:34:52.551] <hax (HE Shi-Jun)>
 I still worry about export * from xxx. It was said the refacotor harzard issue is same as other named export. But I think it's not. I believe the original design is based on the assumption that `default` is special. It's obvious that the conflict possibility is very different between `default` and normal names.
 
-[00:35:52.0984] <peetk>
+[07:35:52.984] <peetk>
 but in the case of conflicts the key gets dropped?
 
-[00:37:15.0964] <ljharb>
+[07:37:15.964] <ljharb>
 the refactoring hazard only applies to dynamic import, not static
 
-[00:37:34.0027] <ljharb>
+[07:37:34.027] <ljharb>
 iow there'd have to be code doing `import()` that relied on the absence of `.default` or switched on its presence
 
-[00:37:57.0880] <ljharb>
+[07:37:57.880] <ljharb>
 (altho changing the syntax might require import statement linters to make changes, like eslint-plugin-import)
 
-[00:39:25.0171] <hax (HE Shi-Jun)>
+[07:39:25.171] <hax (HE Shi-Jun)>
 I believe refactor hazard mentiond by AWB, Yahuda and Dave Herman was not dynamic but static import, because there was no dynamic import in that day.
 
-[00:39:37.0119] <Ashley Claymore>
+[07:39:37.119] <Ashley Claymore>
 the refactoring hazard is immediately mitigated by having a single test for the default export.
 
-[00:39:43.0773] <Ashley Claymore>
+[07:39:43.773] <Ashley Claymore>
 It's not a subtle issue
 
-[00:40:00.0654] <ljharb>
-current code that tries to import the default from a re-exporting module will have an early error
+[07:40:00.654] <ljharb>
+current code that tries to import the default from a re-exporting module will have an early error, and with the proposal won't
 
-[00:40:05.0777] <ljharb>
+[07:40:05.777] <ljharb>
 so i'm not sure what the hazard would be
 
-[00:40:11.0698] <Ashley Claymore>
+[07:40:11.698] <Ashley Claymore>
 right
 
-[00:40:15.0516] <ljharb>
-* current code that tries to import the default from a re-exporting module will have an early error, and with the proposal won't
-
-[00:40:39.0368] <Ashley Claymore>
+[07:40:39.368] <Ashley Claymore>
 it's only a 'hazard' for a code change that is shipped to production without being run once
 
-[00:40:42.0412] <hax (HE Shi-Jun)>
+[07:40:42.412] <hax (HE Shi-Jun)>
 That's what I worry. Because we not fully understand the hazard they mentioned.
 
-[00:40:54.0100] <Ashley Claymore>
+[07:40:54.100] <Ashley Claymore>
 I think we do fully understand it
 
-[00:41:16.0398] <ljharb>
+[07:41:16.398] <ljharb>
 we might not understand what they meant - but i think we fully understand that there is no hazard. so either there's confusion or they were just wrong
 
-[00:41:37.0197] <Justin Ridgewell>
+[07:41:37.197] <Justin Ridgewell>
 Chris de Almeida: What were the security benefits? Did I miss that in the slides?
 
-[00:41:44.0365] <ljharb>
+[07:41:44.365] <ljharb>
 (or they were talking about people migrating code from CJS/AMD/etc to ESM, and we're talking about ESM to ESM here)
 
-[00:43:00.0213] <hax (HE Shi-Jun)>
+[07:43:00.213] <hax (HE Shi-Jun)>
 Even it's what u understand, I don't agree `default` is same as named export. It has very higher conflict possibility than named exports.
 
-[00:44:32.0113] <Chris de Almeida>
+[07:44:32.113] <Chris de Almeida>
 The People yearn for Composites
 
-[00:45:35.0295] <nicolo-ribaudo>
+[07:45:35.295] <nicolo-ribaudo>
 I was not expecting support based on security since it's never being a selling point of the proposal, but if I had to guess is because you can statically tell whether your bundler will bundle something or not, thus avoid accidentally sending code to the front end that's not meant to be sent there?
 
-[00:47:29.0535] <Chris de Almeida>
+[07:47:29.535] <Chris de Almeida>
 you are potentially reducing what is loaded and executed
 
-[00:47:35.0819] <Chris de Almeida>
+[07:47:35.819] <Chris de Almeida>
 so decreased surface area
 
-[00:48:01.0127] <Chris de Almeida>
+[07:48:01.127] <Chris de Almeida>
 and supply chain risk
 
-[00:48:51.0522] <ljharb>
+[07:48:51.522] <ljharb>
 you'd just wrap it, no Mathieu Hofman ?
 
-[00:51:34.0408] <Michael Ficarra>
+[07:51:34.408] <Michael Ficarra>
 parameter ordering before stage 2?!
 
-[00:55:27.0754] <nicolo-ribaudo>
+[07:55:27.754] <nicolo-ribaudo>
 About the `export * from` refactoring hazard, to be clear it's this:
 ```js
 // entry.js
@@ -2538,44 +2086,44 @@ If `b.js` adds a default export, then `entrty.js` will only export `a` and `b`. 
 
 It is true that adding a `default` export is more likely than adding a `a` export, but it's also something that will be caught very easily
 
-[00:57:46.0566] <ljharb>
+[07:57:46.566] <ljharb>
 frodo_secrets.png
 
-[00:58:34.0590] <Ashley Claymore>
+[07:58:34.590] <Ashley Claymore>
 and tools can statically see if you have two `export *` with only one default and suggest making it explicit. CI can catch this.
 
-[01:00:40.0935] <Ashley Claymore>
+[08:00:40.935] <Ashley Claymore>
 And right now they _have_ to do an explicit default export from the barrel file - so they should continue to do so
 
-[01:01:06.0176] <ljharb>
+[08:01:06.176] <ljharb>
 more importantly they *can* continue to do so, and it'll just be redundant or back-compat-ful
 
-[01:03:26.0901] <Ashley Claymore>
+[08:03:26.901] <Ashley Claymore>
 yeah, continuing to do so fully avoids the refactoring hazard
 
-[01:03:43.0220] <Ashley Claymore>
+[08:03:43.220] <Ashley Claymore>
 explicit export always wins
 
-[02:01:14.0809] <rkirsling>
+[09:01:14.809] <rkirsling>
 Keith made a really good point that the way we're using RangeError would've in hindsight been better called ValueError
 
-[02:18:45.0491] <Michael Ficarra>
+[09:18:45.491] <Michael Ficarra>
 > <@rkirsling:matrix.org> Keith made a really good point that the way we're using RangeError would've in hindsight been better called ValueError
 
 care to explain why?
 
-[02:27:10.0815] <rkirsling>
+[09:27:10.815] <rkirsling>
 'cause one can hung up on what counts as a "range" but it's really a matter of the value not adhering to expectations 
 
-[02:31:03.0034] <ljharb>
+[09:31:03.034] <ljharb>
 exactly that. it’s not about “what a range is”, it’s about “it’s the right type but still an unacceptable value”
 
-[07:54:16.0600] <bakkot>
+[14:54:16.600] <bakkot>
 ran a script that downloaded and parsed all of them. this works well for some things and not others. It would be easy to check for the literal string "new WeakRef" without even parsing, for example, and with some parsing I could check if that happens syntactically in a loop, but figuring out if the call happens in a function transitively called from within a loop would be much harder (well, impossible in principle but if you were willing to spend enough effort you could get most cases)
 
-[10:51:19.0354] <bakkot>
+[17:51:19.354] <bakkot>
 Olivier Flückiger: on the topic of sorting keys for composites, my expectation is that it will be pretty unusual to create a composite with more than four or five keys. are you still worried about having to deal with sorting in that case, or is it only about larger objects?
 
-[10:58:14.0207] <iain>
+[17:58:14.207] <iain>
 FWIW, SM has a rough sketch of optimizing composite key sorting that we're happy enough with. (If you cache a shape/permutation pair, then you can pre-compute the permutation from unsorted to sorted keys once and reuse it on subsequent calls.)
 

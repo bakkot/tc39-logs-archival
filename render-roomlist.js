@@ -8,10 +8,10 @@ function sanitizeRoomName(room) {
   }
   return room.replace(/ /g, '_').replace(/#/g, '');
 }
-function renderRoom(room, current) {
-  return `<li><a href="${current === 'index' ? '' : '../'}${sanitizeRoomName(room)}/"${room === current ? ' class="current-room"' : ''}>${room}</a></li>`;
+function renderRoom(room, current, prefix) {
+  return `<li><a href="${prefix}${sanitizeRoomName(room)}/"${room === current ? ' class="current-room"' : ''}>${room}</a></li>`;
 }
-function renderRawRoomList(rooms, room) {
+function renderRawRoomList(rooms, room, prefix) {
   // someday, partition
   let historicalRooms = rooms.filter(r => r.historical).map(r => r.room);
   let activeRooms = rooms.filter(r => !r.historical).map(r => r.room);
@@ -19,20 +19,20 @@ function renderRawRoomList(rooms, room) {
   if (historicalRooms.length === 0) {
     return `
 <ul class="room-list">
-${activeRooms.map(r => renderRoom(r, room)).join('\n')}
+${activeRooms.map(r => renderRoom(r, room, prefix)).join('\n')}
 </ul>
 `;
   } else {
     return `
 <div class="room-list-wrapper">Active:<br>
 <ul class="room-list">
-${activeRooms.map(r => renderRoom(r, room)).join('\n')}
+${activeRooms.map(r => renderRoom(r, room, prefix)).join('\n')}
 </ul>
 </div>
 <br>
 <div class="room-list-wrapper">Historical:<br>
 <ul class="room-list">
-${historicalRooms.map(r => renderRoom(r, room)).join('\n')}
+${historicalRooms.map(r => renderRoom(r, room, prefix)).join('\n')}
 </ul>
 </div>
 `;
@@ -40,5 +40,5 @@ ${historicalRooms.map(r => renderRoom(r, room)).join('\n')}
 }
 
 addEventListener('DOMContentLoaded', () => {
-  document.querySelector('.all-rooms').innerHTML = renderRawRoomList(rooms, room);
+  document.querySelector('.all-rooms').innerHTML = renderRawRoomList(rooms, room, roomPrefix);
 });

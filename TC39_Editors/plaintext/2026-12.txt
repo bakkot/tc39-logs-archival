@@ -1,26 +1,40 @@
 2026-12-09
-[22:44:42.0472] <bakkot>
+[06:44:42.472] <bakkot>
 https://github.com/tc39/ecma262/pull/4069 is just waiting for another editor stamp, right? in particular it has consensus and all, and I can merge the tests?
 
-[03:54:08.0887] <nicolo-ribaudo>
+[11:54:08.887] <nicolo-ribaudo>
 Yes, we didn't explicitly ask for consensus because it's a spec regression
 
-[08:49:41.0057] <nicolo-ribaudo>
+[16:49:41.057] <nicolo-ribaudo>
 How would you feel about having a state machine diagram for generators and async generators, to help following what's going on? Similar to the examples section we have for modules
 
 
 2026-12-10
-[12:46:06.0126] <bakkot>
+[20:46:06.126] <bakkot>
 oh, https://github.com/tc39/ecma262/pull/4032 was one of the AI PRs, and I ignored it because of being normative, but it is definitely a bug
 
-[12:46:41.0626] <bakkot>
+[20:46:41.626] <bakkot>
 richard thought it would require consensus because he thought engines didn't implement it but it turns out they had a different bug that was misleading him
 
 
 2026-12-12
-[17:27:08.0969] <ptomato>
+[01:27:08.969] <ptomato>
 I think if we want proof-carrying ISO Date Records to make sense, we'll need https://github.com/tc39/ecma262/pull/3464 to land in order to guarantee the right types in https://tc39.es/ecma262/#sec-utc-t
 
-[17:29:29.0059] <ptomato>
+[01:29:29.059] <ptomato>
 I'm not particularly excited about adding that as a blocker for Temporal. Maybe it would be OK to just consider UTC(t) unsound? Or introduce only the definition of local-offset time value and change UTC(t) without any of the other improvements in that PR?
+
+
+2026-12-14
+[13:34:28.663] <nicolo-ribaudo>
+Is the problem that UTC is typed as returning a time value but actually it can return more?
+
+[13:34:58.825] <nicolo-ribaudo>
+I'd be fine with keeping existing unsoundness, but I'd rather not make currently correct AOs incorrect
+
+[17:51:28.970] <ptomato>
+concretely, I want to pull in the definition of "local-offset time value" from that PR, and the added step 2 of UTC(t): "1. If _t_ is not a local-offset time value, return *NaN*."
+
+[17:52:23.375] <ptomato>
+the pre-existing problem is that UTC can get any Number but treats that Number as if it was a local-offset time value
 

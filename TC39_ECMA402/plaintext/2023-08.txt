@@ -1,68 +1,68 @@
 2023-08-14
-[11:30:02.0884] <ramsey>
+[18:30:02.884] <ramsey>
 Is anyone aware of any language tags that would return "bottom-to-top" when passed to icu4c's `uloc_getLineOrientation()` function?
 
-[11:31:18.0020] <ramsey>
+[18:31:18.020] <ramsey>
 For example, I've tried `pgl-Ogam` (Primitive Irish, Ogham script), but that returns "top-to-bottom" (which maybe is wrong?)
 
-[11:32:58.0774] <ramsey>
+[18:32:58.774] <ramsey>
 Also, I know this is a channel for ECMA-402, but I was looking into the Intl Locale Info Proposal, which has a `getTextInfo()` method that includes (character) `direction`, and I was wondering why "line direction" was left out, but maybe it's because there are no language tags that would produce "bottom-to-top" in ICU
 
-[11:35:20.0197] <littledan>
+[18:35:20.197] <littledan>
 Wow, this is a pretty advanced question. I wonder if people over on the Unicode Slack would have that background, about what's in CLDR
 
-[11:36:11.0758] <ramsey>
+[18:36:11.758] <ramsey>
 I wasn't aware of the Unicode Slack. I had gone looking for some chat channel for them on IRC or Matrix. Do you have a link?
 
-[11:49:15.0541] <littledan>
+[18:49:15.541] <littledan>
 ramsey: If you DM me your email address, I'll make sure you get an invite
 
-[14:11:38.0269] <sffc>
+[21:11:38.269] <sffc>
 See some previous discussion on this topic here: https://github.com/tc39/proposal-intl-locale-info/issues/59
 
-[14:11:50.0039] <sffc>
+[21:11:50.039] <sffc>
 "textInfo.direction is a very simplified model of reality"
 
-[14:31:34.0350] <ramsey>
+[21:31:34.350] <ramsey>
 sffc: Thanks!
 
 
 2023-08-17
-[02:36:13.0712] <hsivonen>
+[09:36:13.712] <hsivonen>
 Does there exist stated design rationale for why `Intl.Collator` (which, unlike many other APIs, doesn't format anything) falls back to the host locale instead of falling back to `und`? Considering that the root collation is more likely to be valid for a language that isn't explicitly listed in CLDR than a non-root host-language collation, the specified behavior seems unfortunate. Moreover, it's bad that the distinction isn't visible in the typical CI locale of en-US.
 
-[05:36:44.0103] <littledan>
+[12:36:44.103] <littledan>
 Everything in Intl falls back to the host locale… I think that’s the extent of the rationale.
 
-[05:37:56.0327] <littledan>
+[12:37:56.327] <littledan>
 If we wanted to work on Intl.Collator, we should probably address the thing where the design forces a bunch of recalculation of the collation key to do any sorting…
 
-[07:39:40.0816] <sffc>
+[14:39:40.816] <sffc>
 > Moreover, it's bad that the distinction isn't visible in the typical CI locale of en-US.
 Can you check the resolved options to get the locale?
 
 
 2023-08-21
-[02:27:56.0530] <hsivonen>
+[09:27:56.530] <hsivonen>
 > <@sffc:mozilla.org> > Moreover, it's bad that the distinction isn't visible in the typical CI locale of en-US.
 > Can you check the resolved options to get the locale?
 
 Possibly, yeah, if one goes looking for it, instead of just testing sort behavior.
 
-[02:28:03.0991] <hsivonen>
+[09:28:03.991] <hsivonen>
 > <@littledan:matrix.org> Everything in Intl falls back to the host locale… I think that’s the extent of the rationale.
 
 Thanks.
 
-[02:30:17.0007] <hsivonen>
+[09:30:17.007] <hsivonen>
 > <@littledan:matrix.org> If we wanted to work on Intl.Collator, we should probably address the thing where the design forces a bunch of recalculation of the collation key to do any sorting…
 
 Unlikely. According to ICU4C docs, the number of comparisons that you need to do to amortize the collation key generation is high, and collation keys are rarely appropriate. (FWIW, it appears that even SQLite's ICU4C mode sorts without stored collation keys even though the use case for stored collation keys is "databases")
 
-[08:30:53.0220] <sffc>
+[15:30:53.220] <sffc>
 Let's please not use locale sensitive sorting in a database. My team just spent a quarter making a special version of ICU to help a database team not corrupt their data when upgrading our library.
 
-[14:50:04.0588] <justingrant>
+[21:50:04.588] <justingrant>
 > > (FWIW, it appears that even SQLite's ICU4C mode sorts without stored collation keys even though the use case for stored collation keys is "databases")
 
 > My team just spent a quarter making a special version of ICU to help a database team not corrupt their data when upgrading our library.
@@ -75,7 +75,7 @@ If the former, then I'd be curious to learn if any RDBMS does that. AFAIK, I/O i
 
 
 2023-08-22
-[02:55:04.0664] <hsivonen>
+[09:55:04.664] <hsivonen>
 > <@justingrant:matrix.org> > > (FWIW, it appears that even SQLite's ICU4C mode sorts without stored collation keys even though the use case for stored collation keys is "databases")
 > 
 > > My team just spent a quarter making a special version of ICU to help a database team not corrupt their data when upgrading our library.
@@ -88,35 +88,35 @@ If the former, then I'd be curious to learn if any RDBMS does that. AFAIK, I/O i
 
 For an index to be the right solution, the database needs to be willing and performance-wise capable of rebuilding the index upon collation library and/or CLDR update. Otherwise, you get value-added services like AWS maintaining a glibc whose collation behavior is frozen to accommodate Postgres creating a collation-dependent persistent index.
 
-[09:54:47.0182] <sffc>
+[16:54:47.182] <sffc>
 Yes what Henri mentioned is the type of problem I was referencing
 
-[16:25:55.0418] <justingrant>
+[23:25:55.418] <justingrant>
 Got it. So Postgres relies on the OS's glibc for collation instead of statically linking a particular snapshot of a collation library with each release?  Or is the OS's glibc fixed to match Postgres's behavior so that client apps will sort exactly like the DBMS does, even when not running any DB-related code?
 
 Regardless, how can this problem actually be solved?  If I want to have a case-insensitive, accent-insensitive DB index, and the rules for accent-insensitive comparison change between ICU releases, then the index has to be rebuilt, right?
 
 
 2023-08-23
-[18:36:40.0945] <tewuzij>
+[01:36:40.945] <tewuzij>
 Well case insensitivity is terrible anyway
 
-[18:43:58.0603] <sffc>
+[01:43:58.603] <sffc>
 Databases aren't my area of expertise but if you want fuzzy searching you should normalize your text with NFD and Case Fold and build a search db out of that, rather than making a key with a version-sensitive sorting function
 
-[18:49:24.0559] <sffc>
+[01:49:24.559] <sffc>
 Collator-based matching is really powerful though so maybe there's a valid reason to consider building an index with a Collator-based transform
 
-[20:54:04.0868] <littledan>
+[03:54:04.868] <littledan>
 I kinda got the idea that collation keys might be better than NFD + case fold for some of these fuzzy comparison/searching cases from https://www.unicode.org/reports/tr10/#Searching but I hear about a lot more real systems using nfd+fold
 
-[20:54:45.0969] <littledan>
+[03:54:45.969] <littledan>
 So maybe I misinterpreted that section
 
-[20:55:47.0496] <littledan>
+[03:55:47.496] <littledan>
 (The non-stability point is well noted!)
 
-[23:15:56.0402] <justingrant>
+[06:15:56.402] <justingrant>
 > if you want fuzzy searching 
 
 AFAIK, many RDBMSs (like MySQL, Postgres, and SQL Server) default to case-insensitive collation for text columns. There may be per-DBMS variation in whether accent-insensitive (equivalent to [Unicode tertiary](https://www.unicode.org/reports/tr10/#Asymmetric_Search_Tertiary), I suspect) is the default or not.  But it's safe to assume that the majority of text data stored in relational databases is case-insensitively collated. 
@@ -133,55 +133,57 @@ So it seems unlikely that many DB app developers would want to store an extra, n
 
 A DBMS system relying on the OS's collation library seems dangerously brittle. I'm amazed that Postgres does this. Until today, I assumed that all DBMSs statically linked their collation library, and only revved it like any other backwards-incompatible change: put in a major version release, require rebuilding indexes to pick up the change, fixup or rebuild indexes when upgrading the DBMS, etc.
 
-[00:00:54.0060] <hsivonen>
+[07:00:54.060] <hsivonen>
 > <@justingrant:matrix.org> Got it. So Postgres relies on the OS's glibc for collation instead of statically linking a particular snapshot of a collation library with each release?  Or is the OS's glibc fixed to match Postgres's behavior so that client apps will sort exactly like the DBMS does, even when not running any DB-related code?
 > 
 > Regardless, how can this problem actually be solved?  If I want to have a case-insensitive, accent-insensitive DB index, and the rules for accent-insensitive comparison change between ICU releases, then the index has to be rebuilt, right?
 
 As I understand it, Postgres calls glibc (unless configured to call ICU4C) for collation and expects the output for given input to stay the same, which is assuming a guarantee that glibc (other than the AWS special version) doesn't provide across glibc updates. I'm not a Postgres admin and don't know how the Postgres developers view this or how Postgres continues to do this despite it appearing extremely ill-advised from a collator implementor perspective. https://postgresql.verite.pro/blog/2018/08/27/glibc-upgrade.html (with enough searching, there should also be a blog post out there about a horror story of a Postgres database backup being unrestorable after a glibc update.)
 
-[00:18:16.0619] <hsivonen>
+[07:18:16.619] <hsivonen>
 sffc: Given https://github.com/unicode-org/icu4x/issues/3906#issuecomment-1688682654 , does there exist documentation for what are considered ECMA-402 design errors that i18n libraries should not copy?
 
-[02:46:15.0238] <tewuzij>
+[09:46:15.238] <tewuzij>
 Would the db work with strings akin to 'Maθiw'?
 
 
 2023-08-24
-[03:02:36.0619] <hsivonen>
+[10:02:36.619] <hsivonen>
 (I don't see spec language connecting the segmenter granularities to actual operations. Seems to rely just on the English meaning of the string constants.)
 
-[03:21:17.0516] <hsivonen>
+[10:21:17.516] <hsivonen>
 Are use cases for `.resolvedOptions().locale` documented somewhere?
 
-[03:25:15.0312] <hsivonen>
+[10:25:15.312] <hsivonen>
 A quick GitHub search suggests that by far the most common use case for `.resolvedOptions().locale` is to read the host locale by executing `Intl.DateTimeFormat().resolvedOptions().locale`
 
-[03:27:37.0098] <hsivonen>
+[10:27:37.098] <hsivonen>
 Seems to trace back to https://stackoverflow.com/questions/673905/how-to-determine-users-locale-within-browser
 
 
 2023-08-29
-[10:35:23.0469] <hsivonen>
+[17:35:23.469] <hsivonen>
 Why does Temporal have CalendarEra and CalendarEraYear? That is, what do they accomplish compared to CalendarDateEra and CalendarDateEraYear?
 
-[10:45:14.0320] <ptomato>
+[17:45:14.320] <ptomato>
 CalendarEra calls a method on a calendar object, which may be user-defined. CalendarDateEra is the default implementation of that method
 
-[10:56:38.0862] <hsivonen>
+[17:56:38.862] <hsivonen>
 Thanks. Why are the first two listed as locale-sensitive operations if they aren't operations that a built-in implementation of a calendar needs to provide?
 
-[11:02:48.0952] <ptomato>
+[18:02:48.952] <ptomato>
 they only occur in hosts that provide non-ISO8601 calendars
 
-[11:04:42.0805] <ptomato>
+[18:04:42.805] <ptomato>
 however, we have an issue open to move these into a different section, because non-ISO8601 calendars may be provided by non-locale-aware implementations. https://github.com/tc39/proposal-temporal/issues/1418
 
 
 2023-08-31
-[09:46:16.0029] <hsivonen>
+[16:46:16.029] <hsivonen>
 What's the use case for using `localeMatcher: "lookup"`? That is, is there a practical reason to opt from implementation-defined "best fit" to spec-defined "lookup"? Firefox delegates "best fit" to "lookup", but what if an implementation delegated "lookup" to Chromium-style "best fit" (delegates aspects to ICU4C) or Boa-style "best fit" (delegates falling back to a more general locale to ICU4X)? Would delegation of "lookup" to "best fit" be detectable by testing? AFAICT, "lookup" in both Firefox and Chrome turns "in" into "id", but I don't see text in the spec that allows that. If alias resolution like that is de facto already part of "lookup", how can one test that "lookup" isn't a delegation to Chrome or Boa-style "best fit"?
 
-[10:08:48.0327] <hsivonen>
+    [thread: 4 messages, see threads/2023-08-31-01.txt]
+
+[17:08:48.327] <hsivonen>
 Ah, the parse + canonicalize step already resolves "in" to "id"?
 

@@ -1,237 +1,231 @@
 2026-11-02
-[06:46:32.0952] <nicolo-ribaudo>
+[14:46:32.952] <nicolo-ribaudo>
 rbuckton: as you are the editor that knows the most about the memory model, could you look at those normative ones to see if they are real bugs?
 
 
 2026-11-03
-[08:59:43.0074] <bakkot>
+[16:59:43.074] <bakkot>
 I prefer the current wording on https://github.com/tc39/ecma262/pull/4058 but am willing to change it if the rest of the editor group agrees with michael; can you all hash it out among yourselves?
 
-[09:01:25.0118] <Michael Ficarra>
+[17:01:25.118] <Michael Ficarra>
 can you tell me what "valid" is supposed to mean? what is *not* valid?
 
-[09:01:29.0539] <Michael Ficarra>
+[17:01:29.539] <Michael Ficarra>
 the AO doesn't even return a CR
 
-[09:09:54.0556] <Richard Gibson>
+[17:09:54.556] <Richard Gibson>
 responded on the PR: https://github.com/tc39/ecma262/pull/4058#discussion_r4458003545
 
 
 2026-11-05
-[07:03:11.0362] <rbuckton>
+[15:03:11.362] <rbuckton>
 At a glance, 4020 and 4025 look like actual bugs. I'll need to give 4021 and 4023 more consideration though
 
-[07:06:04.0304] <jmdyck>
+[15:06:04.304] <jmdyck>
 editor call in 55min?
 
-[07:06:43.0251] <jmdyck>
+[15:06:43.251] <jmdyck>
 or is there some DST weirdness
 
-[07:09:13.0477] <nicolo-ribaudo>
+[15:09:13.477] <nicolo-ribaudo>
 55 min
 
-[07:09:21.0904] <nicolo-ribaudo>
+[15:09:21.904] <nicolo-ribaudo>
 I think this week US and EU are aligned again 
 
-[08:02:01.0789] <nicolo-ribaudo>
+[16:02:01.789] <nicolo-ribaudo>
 Meeting time!
 
-[10:36:47.0478] <ptomato>
+[18:36:47.478] <ptomato>
 refactor of InLeapYear as discussed in today's call: https://github.com/tc39/ecma262/pull/4070
 
-[12:48:35.0924] <nicolo-ribaudo>
+[20:48:35.924] <nicolo-ribaudo>
 GitHub's new PR description allows filtering comments/discussions by resolved status
 
-[12:48:43.0239] <nicolo-ribaudo>
+[20:48:43.239] <nicolo-ribaudo>
 Maybe this is what will finally help with the temporal PR
 
-[12:50:00.0129] <nicolo-ribaudo>
+[20:50:00.129] <nicolo-ribaudo>
 I can scroll through it without clicking "load more" :)
 
-[12:50:38.0203] <ptomato>
+[20:50:38.203] <ptomato>
 oh, fantastic, I can ditch that horrible vscode extension now
 
-[12:52:07.0626] <nicolo-ribaudo>
+[20:52:07.626] <nicolo-ribaudo>
 Only annoyance is that comments not attached to a specific line are considered as resolved
 
-[12:52:48.0704] <ptomato>
+[20:52:48.704] <ptomato>
 and it's impossible to scroll the comments list by scrollbar
 
-[12:53:04.0106] <ptomato>
+[20:53:04.106] <ptomato>
 (the hit area is too small and you get the main page's scrollbar instead)
 
-[12:54:23.0905] <ptomato>
+[20:54:23.905] <ptomato>
 still, better than the vscode extension
 
 
 2026-11-09
-[15:16:07.0064] <bakkot>
+[23:16:07.064] <bakkot>
 pr previews will break next month, looks like https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/ 
 
-[15:16:10.0388] <bakkot>
+[23:16:10.388] <bakkot>
 needs an explicit opt in
 
-[15:24:03.0528] <bakkot>
+[23:24:03.528] <bakkot>
 also I am reminded of https://github.com/tc39/ecma262/pull/3824?overview=false
 
 
 2026-11-10
-[17:30:08.0584] <ljharb>
+[01:30:08.584] <ljharb>
 i've already enabled it for us, since we're on a free Teams plan
 
-[17:30:35.0154] <ljharb>
+[01:30:35.154] <ljharb>
 unfortunately open source maintainers who generally aren't, don't have access to policies :-( but i've complained and been told they'll provide a way to apply the policy asap
 
-[06:46:38.0111] <nicolo-ribaudo>
+[14:46:38.111] <nicolo-ribaudo>
 I'm thinking of creating a "no consensus needed" label for PRs marked as normative but where we are just matching what (we assume) is previous consensus
 
-[06:47:22.0115] <nicolo-ribaudo>
+[14:47:22.115] <nicolo-ribaudo>
 So that all normative PRs fall into one of the "needs consensus"/"was presented and got explicit consensus"/"no consensus needed" buckets
 
-[07:24:32.0530] <Michael Ficarra>
+[15:24:32.530] <Michael Ficarra>
 don't we effectively have this with (the absence of) the "needs consensus" and "has consensus" labels?
 
-[07:25:22.0650] <Michael Ficarra>
+[15:25:22.650] <Michael Ficarra>
 also, if you do add it, I'd appreciate if you put a little effort into marking historical cases as well
 
-[07:48:26.0234] <nicolo-ribaudo>
+[15:48:26.234] <nicolo-ribaudo>
 Well every time I see an unlabeled PR I have to stop and think if it's just that we didn't label it _yet_
 
 
 2026-11-12
-[03:07:23.0362] <nicolo-ribaudo>
+[11:07:23.362] <nicolo-ribaudo>
 Ok I did it and labeled old PRs too, but I'm realizing it's basically just the "spec bug" label + unicode version updates
 
-[03:08:36.0284] <nicolo-ribaudo>
+[11:08:36.284] <nicolo-ribaudo>
 In the past editors were apparently a bit more loose with what needs consensus and what does not 😅
 
-[08:01:51.0179] <nicolo-ribaudo>
+[16:01:51.179] <nicolo-ribaudo>
 linus: are you joining today?
 
 
 2026-11-17
-[01:50:42.0038] <nicolo-ribaudo>
+[09:50:42.038] <nicolo-ribaudo>
 Richard Gibson: Can you take one more look at https://github.com/tc39/ecma262/pull/3996? Then we can mark it as ready
 
-[07:28:48.0298] <Richard Gibson>
+[15:28:48.298] <Richard Gibson>
 sure, just reäpproved and labeled
 
-[09:07:02.0710] <linus>
+[17:07:02.710] <linus>
 i would appreciate more reviews on https://github.com/tc39/ecma262/pull/3982 so the integration into json.parse options can happen before test262 and implementations reference the more verbose spec
 
 
 2026-11-19
-[08:01:17.0353] <nicolo-ribaudo>
+[16:01:17.353] <nicolo-ribaudo>
 I'm a bit late
 
-[08:04:40.0744] <Richard Gibson>
+[16:04:40.744] <Richard Gibson>
 same; joining now
 
-[09:30:30.0881] <Michael Ficarra>
+[17:30:30.881] <Michael Ficarra>
 I just noticed that we list all editors since ES2015 but not before. We should probably add the early editors to the list.
 
-[10:09:09.0329] <nicolo-ribaudo>
+[18:09:09.329] <nicolo-ribaudo>
 https://github.com/nicolo-ribaudo/skills/tree/main/review-ecma262-pr This is the LLM skill I mentioned. Depending on what tool you use there are multiple ways to install it and run it; for example with claude code you'd put it as a folder inside `.claude/skills/` and run it as `/review-ecma262-pr <pr number>` or `/review-ecma262-pr review the current branch`
 
-[10:12:21.0793] <nicolo-ribaudo>
-And if you use it please don't just copy-paste the suggestion it generates, the point of getting it to put them in a markdown file is so that I can go through them one by one before sharing any feedback
+[18:12:21.793] <nicolo-ribaudo>
+And if you use it please don't just copy-paste the suggestions it generates, the point of getting it to put them in a markdown file is so that I can go through them one by one before sharing any feedback
 
-[10:12:28.0483] <nicolo-ribaudo>
-* And if you use it please don't just copy-paste the suggestions it generates, the point of getting it to put them in a markdown file is so that I can go through them one by one before sharing any feedback
+[18:14:08.663] <nicolo-ribaudo>
+Oh and this uses `gh`, but I suggest configuring whatever tool you use to run your LLM to only allow a predefined list of `gh` commands, so that it doesn't e.g. extract the GitHub token or comment something
 
-[10:14:08.0663] <nicolo-ribaudo>
-Oh and this uses `gh`, but I suggest configuring whatever tool you use to run your LLM to only allow a predefined list of `gh` commands
-
-[10:14:21.0137] <nicolo-ribaudo>
-* Oh and this uses `gh`, but I suggest configuring whatever tool you use to run your LLM to only allow a predefined list of `gh` commands, so that it doesn't e.g. extract the GitHub token or comment something
-
-[10:14:24.0637] <bakkot>
+[18:14:24.637] <bakkot>
 I set up `gh` with a read-only token
 
-[10:14:27.0873] <bakkot>
+[18:14:27.873] <bakkot>
 can recommend
 
-[10:51:13.0106] <Michael Ficarra>
+[18:51:13.106] <Michael Ficarra>
 I just did that this week. I had previously avoided authenticating it at all in case an LLM tried reaching for it despite my very explicit instructions not to. It'll be fun to see if they become more effective this way.
 
 
 2026-11-20
-[12:59:51.0409] <ptomato>
+[20:59:51.409] <ptomato>
 I've written a draft of the SDO we talked about in the meeting on the 12th: https://gist.github.com/ptomato/88c8df961172dd87abb32a7f49a3ca7f
 
-[13:00:06.0155] <ptomato>
+[21:00:06.155] <ptomato>
 please let me know what you think and whether this is worth pursuing for the other parse operations
 
-[13:00:29.0113] <ptomato>
+[21:00:29.113] <ptomato>
 it's certainly _a lot_ more text, but simpler in some ways
 
 
 2026-11-26
-[06:52:36.0175] <ptomato>
+[14:52:36.175] <ptomato>
 should I join the editors meeting today to talk about the above or are too many people going to be absent due to US holiday?
 
-[06:55:15.0506] <linus>
+[14:55:15.506] <linus>
 Michael said he might join but we expect most US people to be absent today
 
-[06:55:34.0747] <Richard Gibson>
+[14:55:34.747] <Richard Gibson>
 I won't be there
 
-[06:55:35.0571] <linus>
+[14:55:35.571] <linus>
 also we have to prepare the slides for plenary next week
 
-[06:57:05.0638] <Michael Ficarra>
+[14:57:05.638] <Michael Ficarra>
 it will probably only take us like 20 minutes to do the slides, and 3 editors is plenty for giving feedback, so you should join [@pchimento:igalia.com](https://matrix.to/#/@pchimento:igalia.com) 
 
-[07:05:15.0701] <ptomato>
+[15:05:15.701] <ptomato>
 ok, will join shortly then! if you don't mind me lurking while you do the slides
 
-[07:08:01.0562] <ptomato>
+[15:08:01.562] <ptomato>
 sorry, "shortly" = "in an hour" 😛
 
-[08:01:14.0250] <rbuckton>
+[16:01:14.250] <rbuckton>
 I won't be able to attend today
 
-[08:02:02.0715] <linus>
+[16:02:02.715] <linus>
 will be a few mins late
 
-[09:03:24.0157] <ptomato>
+[17:03:24.157] <ptomato>
 so uh ... I just realized ParseDateTimeUTCOffset is moved and adapted from an AO that's already in the spec https://tc39.es/ecma262/#sec-parsetimezoneoffsetstring
 
-[09:04:02.0470] <ptomato>
+[17:04:02.470] <ptomato>
 I could try to land an SDO for that in a separate editorial PR
 
-[09:04:47.0753] <nicolo-ribaudo>
+[17:04:47.753] <nicolo-ribaudo>
 Let's see what other editors think, but I'd say leave it as is then
 
-[09:05:06.0329] <nicolo-ribaudo>
+[17:05:06.329] <nicolo-ribaudo>
 If that style in that AO is not introduced by temporal we can refactor it after
 
-[09:05:54.0743] <nicolo-ribaudo>
+[17:05:54.743] <nicolo-ribaudo>
 (I don't want to discourage you from doing the editorial work, it would be very appreciated, but prioritize what's actually introduced by Temporal)
 
-[09:09:24.0750] <ptomato>
+[17:09:24.750] <ptomato>
 (FWIW I introduced it in https://github.com/tc39/ecma262/pull/2781)
 
 
 2026-11-27
-[17:13:04.0449] <ptomato>
+[01:13:04.449] <ptomato>
 turns out, it's convenient to call the SDO for dealing with UTC offset nodes from inside the SDO for dealing with date-time strings. so I may end up doing that editorial work anyway
 
-[09:32:17.0828] <ptomato>
+[17:32:17.828] <ptomato>
 in writing these SDOs, when should I prefix the section name with "Static Semantics:" vs "Runtime Semantics:" vs nothing?
 
-[09:33:06.0277] <ptomato>
+[17:33:06.277] <ptomato>
 static because it's at parse-time for the user-supplied string? runtime because it's not at parse-time for the JS program? nothing because it's not JS source code?
 
-[09:39:07.0879] <nicolo-ribaudo>
+[17:39:07.879] <nicolo-ribaudo>
 I'd say Runtime
 
-[09:39:20.0562] <nicolo-ribaudo>
+[17:39:20.562] <nicolo-ribaudo>
 It's not static because static is about rules to apply while parsing JS
 
-[10:11:13.0583] <ptomato>
+[18:11:13.583] <ptomato>
 does it make sense to remove the early errors from the RFC9557 grammar and instead express them in the SDO?
 
-[10:55:35.0146] <jmdyck>
+[18:55:35.146] <jmdyck>
 There are several SDOs labelled "Static Semantics" that aren't involved while parsing JS.
 

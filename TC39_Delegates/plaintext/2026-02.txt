@@ -1,37 +1,32 @@
 2026-02-03
-[07:20:29.0238] <ryzokuken>
+[15:20:29.238] <ryzokuken>
 https://front-end.social/@Wilto/116002214854625680 (forwarded from #tc39-ecma402:matrix.org)
 
-[12:30:33.0227] <ljharb>
+[20:30:33.227] <ljharb>
 mat said he's good; he got ron to review it
 
 
 2026-02-04
-[06:29:20.0141] <Rob Palmer>
+[14:29:20.141] <Rob Palmer>
 The deadline for registering for the March Plenary meeting in New York is 24th Feb.  So far we have 19 sign-ups!  Please register here if you have not done so already.
-
-- [**In-person registrations for March TC30 Plenary**](https://github.com/tc39/Reflector/issues/573#issuecomment-3847754536)
-
-[06:29:33.0641] <Rob Palmer>
-* The deadline for registering for the March Plenary meeting in New York is 24th Feb.  So far we have 19 sign-ups!  Please register here if you have not done so already.
 
 - [**In-person registrations for March TC39 Plenary**](https://github.com/tc39/Reflector/issues/573#issuecomment-3847754536)
 
-[06:39:41.0318] <Lea Verou>
+[14:39:41.318] <Lea Verou>
 Is there a list of registrations anywhere? I'm pretty sure I registered a while ago, but not 100% certain
 
-[07:23:41.0252] <Chris de Almeida>
+[15:23:41.252] <Chris de Almeida>
 you are registered
 
-[07:37:32.0411] <Chengzhong Wu>
+[15:37:32.411] <Chengzhong Wu>
 There should be a confirmation mail to your filled email inbox, like "Thanks for filling out this form: TC39 March 2026 In-Person Registration"
 
 
 2026-02-06
-[09:49:26.0436] <ptomato>
+[17:49:26.436] <ptomato>
 is there a preferred convention for single-line vs multi-line if statements in ecma262?
 
-[09:50:06.0779] <ptomato>
+[17:50:06.779] <ptomato>
 > 1. If ? SomethingBad(_input_) is **true**, throw a **TypeError** exception.
 
 vs
@@ -39,136 +34,116 @@ vs
 > 1. If ? SomethingBad(_input_) is **true**, then
 >    a. Throw a **TypeError** exception.
 
-[10:01:14.0158] <Michael Ficarra>
+[18:01:14.158] <Michael Ficarra>
 there's a bunch of guidelines in our editorial conventions: https://github.com/tc39/ecma262/wiki/Editorial-Conventions#algorithm-conventions
 
 
 2026-02-10
-[17:00:13.0641] <ptomato>
+[01:00:13.641] <ptomato>
 what does this mean concretely? "if an early-exiting if/else has just two branches (i.e. not an if-else cascade like in some Math functions), and the two branches are substantially similar and short, prefer a single step"
 
-[17:00:44.0339] <ptomato>
+[01:00:44.339] <ptomato>
 does it mean to prefer
-> If Something(), return _thing_; else return _other_.
-
-[17:01:05.0399] <ptomato>
-over
-> 1. If Something(), return _thing_.
-> 2. Return _other_.
-?
-
-[17:01:08.0769] <ptomato>
-* over
-
-> 1. If Something(), return _thing_.
-> 2. Return _other_.
-
-?
-
-[17:01:26.0396] <ptomato>
-* does it mean to prefer
 
 > 1. If Something(), return _thing_; else return _other_.
 
-[17:02:00.0748] <bakkot>
+[01:01:05.399] <ptomato>
+over
+
+> 1. If Something(), return _thing_.
+> 2. Return _other_.
+
+?
+
+[01:02:00.748] <bakkot>
 yeah
 
-[17:02:11.0764] <ptomato>
+[01:02:11.764] <ptomato>
 ok
 
-[17:02:14.0585] <ptomato>
+[01:02:14.585] <ptomato>
 thanks
 
-[17:02:21.0586] <ptomato>
+[01:02:21.586] <ptomato>
 but not this?
 
 
-[17:02:37.0674] <ptomato>
+[01:02:37.674] <ptomato>
 > 1. If Something(), throw a **TypeError** exception; else return _thing_.
 
-[17:02:45.0499] <ptomato>
+[01:02:45.499] <ptomato>
 because the two branches aren't substantially similar?
 
-[17:03:00.0912] <bakkot>
+[01:03:00.912] <bakkot>
 "substantially similar" is always vibes, but personally I would write that as two steps for that reason, yes
 
-[17:03:24.0222] <ptomato>
+[01:03:24.222] <ptomato>
 all right, got it. thanks
 
-[10:07:06.0578] <ptomato>
+[18:07:06.578] <ptomato>
 existing preference on
-> the Foo column of Table 777
-
-vs/
-
-[10:07:27.0174] <ptomato>
-* existing preference on
 
 > the Foo column of Table 777
 
 vs
 > the "Foo" column of Table 777
 
-[10:07:27.0780] <ptomato>
+[18:07:27.780] <ptomato>
 ?
 
-[10:09:20.0839] <ptomato>
+[18:09:20.839] <ptomato>
 both 402 and 262 use both, but the latter is more prevalent in 262 and vice versa
 
-[10:16:29.0695] <Michael Ficarra>
+[18:16:29.695] <Michael Ficarra>
 I only see quoted occurrences in 262
 
-[10:17:21.0637] <Michael Ficarra>
+[18:17:21.637] <Michael Ficarra>
 I'm searching for `column of Table` and see 14 occurrences
 
-[10:20:11.0884] <ptomato>
+[18:20:11.884] <ptomato>
 in NumericToRawBytes there's "Let _conversionOperation_ be the abstract operation named in the Conversion Operation column in Table 70 for Element Type _type_."
 
-[10:31:02.0465] <Michael Ficarra>
+[18:31:02.465] <Michael Ficarra>
 ah, we should fix that to use `column of Table` and quote the column name like the rest
 
-[10:43:18.0269] <ptomato>
+[18:43:18.269] <ptomato>
 I think I also saw one instance of something like "column one of Table 777"
 
-[10:47:03.0469] <Michael Ficarra>
+[18:47:03.469] <Michael Ficarra>
 I'd be very surprised if we referred to a column numerically in 262, but if we did, please open an issue.
 
-[10:56:11.0529] <ptomato>
+[18:56:11.529] <ptomato>
 found it again, it's in CreateIntrinsics https://tc39.es/ecma262/#sec-createintrinsics
 
-[10:59:10.0654] <ptomato>
+[18:59:10.654] <ptomato>
 https://github.com/tc39/ecma262/issues/3755
 
-[11:01:12.0981] <Michael Ficarra>
+[19:01:12.981] <Michael Ficarra>
 thanks
 
 
 2026-02-11
-[15:46:25.0305] <James M Snell>
-In Tokyo a few folks expressed an interest in discussing an Abort protocol compatible with AbortSignal, etc. I've added a discussion to the agenda for NYC to discuss and have started framing some thoughts around it here -- https://github.com/jasnell/discussion-abort-protocol ... these are just my initial thoughts around the general problem space. For folks who have an interest, we can use that repo for some pre-discussion. It's pre-proposal .. that is, i'm intentionally not trying to ask for a Stage 1 proposal yet as I think there are details we need to make sure there's alignment on before we advance to a proposal stage
-
-[15:46:59.0458] <James M Snell>
-* In Tokyo a few folks expressed an interest in discussing an Abort protocol compatible with AbortSignal, etc. I've added a discussion to the agenda for NYC to discuss and have started framing some thoughts around it here -- https://github.com/jasnell/discussion-abort-protocol ... these are just my initial thoughts / brainstorming around the general problem space. For folks who have an interest, we can use that repo for some pre-discussion. It's pre-proposal .. that is, i'm intentionally not trying to ask for a Stage 1 proposal yet as I think there are details we need to make sure there's alignment on before we advance to a proposal stage
+[23:46:25.305] <James M Snell>
+In Tokyo a few folks expressed an interest in discussing an Abort protocol compatible with AbortSignal, etc. I've added a discussion to the agenda for NYC to discuss and have started framing some thoughts around it here -- https://github.com/jasnell/discussion-abort-protocol ... these are just my initial thoughts / brainstorming around the general problem space. For folks who have an interest, we can use that repo for some pre-discussion. It's pre-proposal .. that is, i'm intentionally not trying to ask for a Stage 1 proposal yet as I think there are details we need to make sure there's alignment on before we advance to a proposal stage
 
 
 2026-02-12
-[16:01:35.0487] <rbuckton>
+[00:01:35.487] <rbuckton>
 I did investigate something similar in the cancellation protocol back as far as 2018: https://github.com/tc39/proposal-cancellation/issues/22
 
-[16:25:44.0482] <James M Snell>
-I've added an issue to remind me to revisit that https://github.com/jasnell/discussion-abort-protocol/issues/5
+    [thread: 1 message, see threads/2026-02-12-01.txt]
 
 
 2026-02-19
-[13:44:57.0196] <ptomato>
+[21:44:57.196] <ptomato>
 is there any existing preference for/against AOs that only have a single caller?
 
-[13:45:24.0375] <ptomato>
+[21:45:24.375] <ptomato>
 I'm assuming the guidance is "use your judgement, inline it if the AO doesn't add anything to readability"
 
 
 2026-02-26
-[10:15:08.0338] <Rob Palmer>
+[18:15:08.338] <Rob Palmer>
 The interest survey for the meeting-after-New-York is now up:
 
 - [**Interest Survey for the May 2026 meeting in Amsterdam**](https://github.com/tc39/Reflector/issues/576) 🇳🇱
@@ -177,29 +152,28 @@ Please take this obligation-free survey to tell us your intentions by **Wednesda
 
 It only takes 30 seconds to fill in 😮
 
-[11:35:57.0068] <bakkot>
+[19:35:57.068] <bakkot>
 deadline for getting stuff on the agenda for the March meeting is in 43 hours
 
-[11:36:12.0936] <bakkot>
+[19:36:12.936] <bakkot>
 not much on the agenda yet, you all should add your more speculative stuff!
 
 
 2026-02-27
-[09:48:35.0472] <Rob Palmer>
+[17:48:35.472] <Rob Palmer>
 the agenda deadline is in [21 hours](https://www.timeanddate.com/countdown/generic?p0=179&iso=20260228T10&msg=TC39%20Submission%20deadline)
 
 there's still plenty of space on [the agenda](https://github.com/tc39/agendas/blob/main/2026/03.md)
 
 and 30 people will be there, so please feel encouraged to add more topics!
 
-[09:54:58.0124] <James M Snell>
-I have another I could add (https://github.com/jasnell/proposal-transfer-protocol) but I already have several on the agenda and don't want to be the only one talking ;-) ... happy to add it tho if there's interest
+    [thread: 1 message, see threads/2026-02-27-01.txt]
 
-[10:00:58.0619] <eemeli>
+[18:00:58.619] <eemeli>
 nicolo-ribaudo: The agenda markdown linter doesn't like your underscores: https://github.com/tc39/agendas/actions/runs/22494548105/job/65165473624
 
 
 2026-02-28
-[10:33:28.0011] <Aki>
+[18:33:28.011] <Aki>
 Don't forget to link your slides and proposals/PRs/repos from the agenda! Also don't forget to start thinking about how you will summarise your presentation _right now_
 

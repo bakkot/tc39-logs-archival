@@ -1,52 +1,54 @@
 2026-06-01
-[12:06:52.0450] <bakkot>
+[19:06:52.450] <bakkot>
 ljharb: `x = new Promise(()=>{}); Promise.try(() => x) === x // false` was this discussed? seems like it would be nice if it were `true`, like if you'd done a try-catch with a `Promise.resolve()` in the non-throwy case, to avoid the extra allocation/microtask
 
-[12:07:25.0184] <ljharb>
+    [thread: 7 messages, see threads/2026-06-01-01.txt]
+
+[19:07:25.184] <ljharb>
 it wasn't discussed afaik, and i'd be fine with tightening that if possible
 
-[12:07:52.0310] <ljharb>
+[19:07:52.310] <ljharb>
 since Promise.resolve offers that semantic it's kind of silly not to use it anywhere else we can
 
-[12:08:38.0726] <bakkot>
+[19:08:38.726] <bakkot>
 yeah
 
-[12:08:45.0196] <bakkot>
+[19:08:45.196] <bakkot>
 would clean up some code I'm writing, at least
 
-[12:08:59.0754] <bakkot>
+[19:08:59.754] <bakkot>
 I bet we could get away with changing that still, it's relatively new
 
-[12:10:37.0097] <bakkot>
+[19:10:37.097] <bakkot>
 the MDN description of the problem statement certainly makes it sound like it ought to work that way:
 
 > You may have an API that takes a callback. The callback may be synchronous or asynchronous. You want to handle everything uniformly by wrapping the result in a promise. The most straightforward way might be `Promise.resolve(func())`. The problem is that if `func()` synchronously throws an error, this error would not be caught and turned into a rejected promise.
 
 (but then goes on to give the actual semantics)
 
-[12:31:36.0858] <bakkot>
+[19:31:36.858] <bakkot>
 I guess if we got https://github.com/tc39/proposal-faster-promise-adoption I might not care; I don't actually care about identity _per se_, just that I don't have to wait an extra tick in the happy path
 
 
 2026-06-02
-[09:45:51.0480] <Justin Ridgewell>
+[16:45:51.480] <Justin Ridgewell>
 There would still be an additional tick. Right now there are 2 ticks. With your proposed change there are 0 ticks.
 
-[09:46:26.0909] <Justin Ridgewell>
+[16:46:26.909] <Justin Ridgewell>
 (Ignoring the one from the user calling `.then()` on the result, shared by all)
 
-[09:46:53.0155] <Justin Ridgewell>
+[16:46:53.155] <Justin Ridgewell>
 This seems like a good easy optimization.
 
-[09:47:08.0124] <Justin Ridgewell>
+[16:47:08.124] <Justin Ridgewell>
 And matches the special behavior of `Promise.resolve()`
 
-[10:58:30.0533] <bakkot>
+[17:58:30.533] <bakkot>
 agenda'd https://github.com/tc39/agendas/pull/2111
 
 
 2026-06-03
-[01:00:22.0094] <Aki>
+[08:00:22.094] <Aki>
 Hello delegates!
 
 Please get your transcript edits, summaries, and conclusions written TODAY!
@@ -61,113 +63,106 @@ What is a conclusion? Any decisions that were made at the end of the agenda topi
 
 And the rest? Find your TLA and make sure everything you said was accurately represented by the transcription. Find conversations you were a part of and see if any missed TLAs (often, but not always, represented by `???`) should actually be credited to you. It's okay to delete, for example, operational conversations that happened in between agenda topics.
 
-[01:02:02.0540] <Aki>
+[08:02:02.540] <Aki>
 And for my sake: If you don't get them done today, it's better you make an attempt at doing them tomorrow than not try at all. It might be too late, but it *might* save me an hour of trying to read a transcript and poorly summarise. Or a future reader an hour of reading just to realise the information they're seeking isn't in that section.
 
-[01:05:53.0453] <Aki>
+[08:05:53.453] <Aki>
 Also, thank you to everyone who's already gotten to this, you're wonderful.
 
-[01:27:33.0850] <Aki>
+[08:27:33.850] <Aki>
 Aurèle Barrière: You're so on top of things that you have _two_ summaries and conclusions. Could you help me understand how to format them?
 
-[01:50:01.0476] <Zb Tenerowicz (ZTZ/naugtur)>
-2 clicks less to get there in case that's what was stopping anyone: https://docs.google.com/document/d/1NX7d9nxkn_tLglJTn9ZhArBXIcUEM2l5TRedHS8J67I/edit
+[08:50:01.476] <Zb Tenerowicz (ZTZ/naugtur)>
+---
 
-[01:50:21.0744] <Zb Tenerowicz (ZTZ/naugtur)>
-* 2 fewer clicks to get there in case that's what was stopping anyone: https://docs.google.com/document/d/1NX7d9nxkn\_tLglJTn9ZhArBXIcUEM2l5TRedHS8J67I/edit
-
-[01:52:08.0599] <Ashley Claymore>
+[08:52:08.599] <Ashley Claymore>
 We shouldn't link to the notes here 
 
-[01:52:18.0491] <Aki>
+[08:52:18.491] <Aki>
 oh wait that link shouldn't be here
 
-[01:52:35.0754] <Ashley Claymore>
+[08:52:35.754] <Ashley Claymore>
 Yeah. This chat is public 
 
-[01:52:37.0767] <Zb Tenerowicz (ZTZ/naugtur)>
+[08:52:37.767] <Zb Tenerowicz (ZTZ/naugtur)>
 oops. sorry. didn't know that.
 
-[01:52:44.0140] <Zb Tenerowicz (ZTZ/naugtur)>
-* ---
-
-[02:17:39.0395] <Michael Ficarra>
+[09:17:39.395] <Michael Ficarra>
 Fixed. I wrote the summary/conclusion at the bottom and it looks like someone else had already (or has since) written one at the top. They're merged now.
 
-[02:18:23.0963] <Aurèle Barrière>
-Thanks! We had written one with Clément Pit-Claudel yes!
+    [thread: 1 message, see threads/2026-06-03-01.txt]
 
-[09:16:58.0713] <Michael Ficarra>
+[16:16:58.713] <Michael Ficarra>
 I really like this Bytecode Alliance AI Tool Use Policy (adapted from LLVM, itself adapted from Fedora Project) https://github.com/bytecodealliance/governance/blob/main/AI_TOOL_POLICY.md
 
-[09:17:45.0382] <Michael Ficarra>
+[16:17:45.382] <Michael Ficarra>
 I think it is aligned with the spirit of our own AI policy, but spells it out in more detail and provides justification
 
-[09:18:17.0383] <Michael Ficarra>
+[16:18:17.383] <Michael Ficarra>
 any thoughts on replacing our AI policy with something similar?
 
-[09:20:51.0100] <bakkot>
+[16:20:51.100] <bakkot>
 Opposed, I don't want to read AI prose whether or not a human vouches for it
 
-[09:20:59.0822] <bakkot>
+[16:20:59.822] <bakkot>
 Code is a different matter
 
-[09:26:53.0941] <Michael Ficarra>
+[16:26:53.941] <Michael Ficarra>
 how about scoped to code contributions?
 
-[09:29:16.0873] <bakkot>
+[16:29:16.873] <bakkot>
 Our AI policy doesn't technically cover code at all; I might be ok with adding something like the above for code, but most code contributions are test262, and adding more work for test262 reviewers (in the form of more submissions, from contributors using LLMs) is probably an anti-goal
 
-[09:29:41.0954] <Michael Ficarra>
+[16:29:41.954] <Michael Ficarra>
 like technically this PR violated our AI policy in its description, but the code contribution did not: https://github.com/tc39/ecma262/pull/3865
 
-[09:32:11.0359] <Michael Ficarra>
+[16:32:11.359] <Michael Ficarra>
 but I don't want to review code contributions that the author did not review themselves
 
-[09:33:28.0943] <Michael Ficarra>
+[16:33:28.943] <Michael Ficarra>
 and I think it's a much nicer experience for a contributor to receive an explanation of why exactly that's antisocial and unhelpful behaviour instead of just a sentence or two saying that it's unwelcome
 
-[09:51:35.0422] <bakkot>
+[16:51:35.422] <bakkot>
 is spec text code? debatable
 
-[09:51:55.0893] <bakkot>
+[16:51:55.893] <bakkot>
 I agree that it would be good to have something more expansive to point people to though
 
-[09:54:36.0370] <ptomato>
+[16:54:36.370] <ptomato>
 I automate some writing of test262 tests using LLMs but with my reviewer hat on, I haven't found the output to be good-quality enough to use without me editing it. nonetheless, it's often helpful. I wouldn't want to forbid others from using it responsibly if I believe I can do so myself, however, a large portion of our review backlog consists of LLM-generated PRs adding coverage for fairly low-priority edge cases (which would require deep-diving into the spec to understand if they are really correct)
 
-[10:06:19.0960] <bakkot>
+[17:06:19.960] <bakkot>
 yeah, I am fine with people sending LLM-authored PRs if they're sufficiently competent but that's not really a policy you can reasonably write down
 
 
 2026-06-04
-[07:41:09.0609] <Aki>
+[14:41:09.609] <Aki>
 Ecma is still working out our overarching AI policy, but keep in mind that IP is terribly important to be attentive toward in standards and LLMs… do not support that requirement.
 
-[08:04:10.0537] <James M Snell>
+[15:04:10.537] <James M Snell>
 Small side note... Keep in mind that Gen AI technologies *are* being integrated into legally protected assistive devices for people with various disabilities. Any AI policy does need to be sensitive to the fact that use of such is protected in most jurisdictions. Most attempts to apply blanket bans on use of AI to generate contributions aren't adequately taking this into consideration
 
-[08:06:01.0648] <James M Snell>
+[15:06:01.648] <James M Snell>
 While such use in open source or standards contributions is likely minimal or even theoretical at the moment, it still needs to be considered 
 
-[08:06:53.0875] <James M Snell>
+[15:06:53.875] <James M Snell>
 (this coming from someone whose arthritis is starting to make it increasingly more difficult to type for long periods of time)
 
-[08:22:25.0990] <Zb Tenerowicz (ZTZ/naugtur)>
+[15:22:25.990] <Zb Tenerowicz (ZTZ/naugtur)>
 I believe considering LLMs an assisted keyboard is generally helpful in considering the outcomes, especially responsibility for the text produced. 
 
-[08:27:02.0090] <Chris de Almeida>
+[15:27:02.090] <Chris de Almeida>
 yeah, I've had similar conversations with delegates about our AI policy as currently written, particularly with regard to inclusivity, neurodivergence, and assistive tech.  I understand the position of "I don’t want to read AI prose", and I share the same sentiment, particularly with regard to AI slop and/or walls of text.  but I think these concerns raise a reason to revisit our policy. the goal being to avoid unintentionally excluding people who use AI or similar tools as assistive technology, including some neurodivergent participants
 
 we need to balance concerns about AI generated contributions with inclusivity and reasonable accommodation, not just under the law but also ethically.  our policy should target unaccountable or low-effort AI generated contributions without making participation harder for people who need support communicating clearly
 
-[09:27:34.0889] <bakkot>
+[16:27:34.889] <bakkot>
 I'm a little unclear on how that works. All AI tools operate on a model of taking some machine-readable human-generated input and producing some output. I want to be given the human-generated input instead of the output.
 
-[09:29:50.0698] <bakkot>
+[16:29:50.698] <bakkot>
 Though of course there is a great diversity of assistive tech, so it's hard to have a completely blanket policy. I agree that having clearer wording about assistive tech would be good, but I don't want it to extend to allowing LLM-authored prose in general.
 
-[10:48:35.0177] <bakkot>
+[17:48:35.177] <bakkot>
 Thoughts on striking "not the product of large language models (LLMs) or other tools" from https://github.com/tc39/how-we-work/blob/main/AI_POLICY.md? That could be read to suggest we're forbidding all use of LLMs, which is not the intention. So it would read
 
 > This policy applies to prose contributions (e.g., ideas, comments, issues, etc.). It does not apply to code contributions, which are evaluated through our review processes.
@@ -182,88 +177,48 @@ Thoughts on striking "not the product of large language models (LLMs) or other t
 
 
 2026-06-05
-[04:01:05.0362] <Rob Palmer>
-If anyone is wanting to pitch an adjacent meeting to the September Tokyo plenary (e.g. a TG4 meeting) and would like to gather interest in such an add-on, please let chairs know this week before we publish the interest survey, so that we can add a column.
+[11:01:05.362] <Rob Palmer>
+If anyone is wanting to pitch an adjacent meeting to the September Tokyo plenary (e.g. a TG4 meeting) and would like to gather interest in such an add-on, please let chairs know by 12th June, (i.e. before we publish the interest survey), so that we can add a column.
 
-[04:01:48.0731] <Rob Palmer>
-* If anyone is wanting to pitch an adjacent meeting to the September Tokyo plenary (e.g. a TG4 meeting) and would like to gather interest in such an add-on, please let chairs know by 12th June, (i.e. before we publish the interest survey), so that we can add a column.
+    [7 new messages in thread from 2026-06-01, see threads/2026-06-01-01.txt]
 
-[07:03:08.0546] <Tom Kopp>
-Hey (sry it's been a few days)
-
-I'm asking myself why this equality should be the case here?
-In the PR https://github.com/tc39/ecma262/pull/3883 you mention that this better matches intuition, but a Promise.try always wraps (or lifts) its given value.
-
-But JS has this quirk that it automatically unwraps a Promise before lifting the value into a new Promise.
-
-That's why for me the expectation would be that `PromiseX !== PromiseTry`
-
-Why should this be different just for the `try` case?
-
-[08:19:40.0089] <bakkot>
-It matches Promise.resolve, and my intuition is that Promise.try is for cases where you'd like to wrap a possibly-sync function with Promise.resolve but you also want to handle sync exceptions
-
-[08:22:52.0095] <bakkot>
-In other words, while you're correct that JS unwraps a Promise before lifting it into a new Promise, there is nothing that says Promise.try is "lifting the value into a new Promise" - it's really about dealing with _non-promise_ values, and you want it to be as transparent as possible for values which are already a Promise, which is exactly the case for Promise.resolve.
-
-[08:26:21.0080] <bakkot>
-(Your intuition may differ, of course; but also, separately, I think it is more useful if it doesn't re-wrap Promises, because that means you don't have to pay two extra microtask ticks.)
-
-[08:42:49.0953] <Aki>
+[15:42:49.953] <Aki>
 Some of these summaries are somehow both terse and incredibly thorough, nice work everyone
 
-[08:47:18.0286] <Michael Ficarra>
+[15:47:18.286] <Michael Ficarra>
 that's exactly what I was going for
 
-[08:48:20.0894] <Chris de Almeida>
+[15:48:20.894] <Chris de Almeida>
 yeah, I think this is a good idea, esp because that clause isn't doing any heavy lifting, so removing it doesn't change the meaning of the sentence/policy.  I think also considering an explicit carve out for assistive technology would be good.  similar to the one for proofreading, this can (should) be very lightweight and not prescriptive
 
-[08:49:11.0240] <Chris de Almeida>
+[15:49:11.240] <Chris de Almeida>
 I will try to take a stab at it shortly
 
-[09:35:32.0946] <Rob Palmer>
-Hey all, on meeting planning we don't yet have an Asia host volunteer for 2027.  We'd love to get a fresh volunteer host!  Please contact the chairs if you would like to start this conversation.
-
-[09:35:54.0405] <Rob Palmer>
-* Hey all, on meeting planning we don't yet have an APAC host volunteer for 2027.  We'd love to get a fresh volunteer host!  Please contact the chairs if you would like to start this conversation.
-
-[09:42:12.0576] <Tom Kopp>
-I thought that `try` in FP is exactly for lifting the result of an operation (sync or async) into a monad (Either) and thereby dealing with exceptions (Left(error), Right(value) or in JS terms reject(error), resolve(value)).
-
-I was under the impression that Promise.try was created with FP as a reference.
-
-[09:51:46.0977] <bakkot>
-As far as I'm aware it was not, though ljharb might know otherwise
-
-[09:53:14.0973] <ljharb>
-> <@tkopp:matrix.org> I thought that `try` in FP is exactly for lifting the result of an operation (sync or async) into a monad (Either) and thereby dealing with exceptions (Left(error), Right(value) or in JS terms reject(error), resolve(value)).
-> 
-> I was under the impression that Promise.try was created with FP as a reference.
-
-nope, definitely nothing to do with FP at all and 100% to do with try/catch
+[16:35:32.946] <Rob Palmer>
+Hey all, on meeting planning we don't yet have an APAC host volunteer for 2027.  We'd love to get a fresh volunteer host!  Please contact the chairs if you would like to start this conversation.
 
 
 2026-06-06
-[20:47:48.0042] <bakkot>
+[03:47:48.042] <bakkot>
 Michael Ficarra: in Iterator.prototype.flatMap https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-iterator.prototype.flatmap
 
 step 6.b.viii.4.b.ii: IfAbruptCloseIterator(backupCompletion, iterated).
 
 afaict it is impossible for backupCompletion not to be abrupt here? previous step produces it as a result of IteratorClose(innerIterator, completion), and IteratorClose can only result in a non-abrupt completion if passed a non-abrupt completion to begin with
 
-[20:48:46.0203] <bakkot>
+[03:48:46.203] <bakkot>
 I reviewed that PR in https://github.com/tc39/proposal-iterator-helpers/pull/195 but missed this I guess
 
 
 2026-06-08
-[22:19:01.0132] <bakkot>
+[05:19:01.132] <bakkot>
 today I needed a `Set.prototype.iteratorFrom` method, which I am pretty sure most implementations could do efficiently and which definitely cannot be done efficiently in userland.
 
 (that is: you give it an element in the Set, it gives you an iterator for that Set except advanced to point to that element.)
 
 thoughts? too obscure?
 
-[23:30:30.0362] <Mathieu Hofman>
+[06:30:30.362] <Mathieu Hofman>
 > <@bakkot:matrix.org> today I needed a `Set.prototype.iteratorFrom` method, which I am pretty sure most implementations could do efficiently and which definitely cannot be done efficiently in userland.
 > 
 > (that is: you give it an element in the Set, it gives you an iterator for that Set except advanced to point to that element.)
@@ -272,64 +227,55 @@ thoughts? too obscure?
 
 There recently was a related request on discourse that I had a hard time finding the use case justified.
 
-[23:31:44.0817] <Mathieu Hofman>
+[06:31:44.817] <Mathieu Hofman>
 But different enough I suppose. That request was about indexed access.
 
-[01:10:23.0154] <Ashley Claymore>
+[08:10:23.154] <Ashley Claymore>
 https://es.discourse.group/t/map-and-set-getters-to-give-a-way-to-get-an-item-at-an-order/2541/33
 
-[06:32:52.0636] <bakkot>
+[13:32:52.636] <bakkot>
 That one also isn't actually implementable efficiently 
 
-[06:32:59.0714] <bakkot>
+[13:32:59.714] <bakkot>
 If it were I'd be all for it
 
-[08:15:04.0704] <linus>
-would anyone be upset if we declare **merged** tests to be a stage 3 entrance criteria? I understand it's not great from a champion perspective if they've done the tests, but from an implementer perspective i don't consider an unreviewed test262 PR sufficient. not everyone uses a vendored copy of test262 that supports pulling in unmerged tooling and in particular things like test262.fyi won't be able to show implementation support if there are no tests on main
+[15:15:04.704] <linus>
+would anyone be upset if we declare **merged** tests to be a stage 3 entrance criteria? I understand it's not great from a champion perspective if they've done the tests, but from an implementer perspective i don't consider an unreviewed test262 PR sufficient. not everyone uses a vendored copy of test262 that supports pulling in unmerged tests and in particular things like test262.fyi won't be able to show implementation support if there are no tests on main
 
-[08:15:25.0895] <linus>
+[15:15:25.895] <linus>
 currently affects several stage 3 iterator proposals
 
-[08:15:49.0222] <linus>
-* would anyone be upset if we declare **merged** tests to be a stage 3 entrance criteria? I understand it's not great from a champion perspective if they've done the tests, but from an implementer perspective i don't consider an unreviewed test262 PR sufficient. not everyone uses a vendored copy of test262 that supports pulling in unmerged tests and in particular things like test262.fyi won't be able to show implementation support if there are no tests on main
-
-[08:40:35.0692] <bakkot>
+[15:40:35.692] <bakkot>
 I would prefer that we say that test262 tests can be merged as long as they have been reviewed by at least one delegate
 
-[08:41:34.0359] <bakkot>
+[15:41:34.359] <bakkot>
 I am happy to review some test262 tests so that proposals can advance (and have done so for the iterator proposals), but that only matters if they actually can advance given my review
 
-[09:05:26.0593] <Michael Ficarra>
+[16:05:26.593] <Michael Ficarra>
 @linusgroh:matrix.org I would only support that if we lowered the bar for merging to test262, as @bakkot suggests
 
-[09:06:44.0216] <Michael Ficarra>
+[16:06:44.216] <Michael Ficarra>
 I am not willing to grant the test262 maintainer group the ability to (with good or ill intent) indefinitely hold up any proposal
 
-[09:07:55.0278] <Michael Ficarra>
-IMO the purpose of that group should be maintaining the harness and keeping the repo orderly, not reviewing test PRs for correctness or completion
+[16:07:55.278] <Michael Ficarra>
+IMO the purpose of that group should be maintaining the harness and keeping the repo orderly, not reviewing test PRs for correctness or exhaustiveness
 
-[09:08:04.0739] <Michael Ficarra>
+[16:08:04.739] <Michael Ficarra>
 reviewing test PRs is our shared responsibility
 
-[09:08:42.0633] <Michael Ficarra>
-* IMO the purpose of that group should be maintaining the harness and keeping the repo orderly, not reviewing test PRs for correctness or completeness
-
-[09:08:51.0106] <Michael Ficarra>
-* IMO the purpose of that group should be maintaining the harness and keeping the repo orderly, not reviewing test PRs for correctness or exhaustiveness
-
-[09:56:28.0854] <linus>
+[16:56:28.854] <linus>
 FWIW the process doc already says:
 
 > During Stage 2.7, Test262 tests should be authored and submitted via pull request. Once it has been appropriately reviewed, it should be merged to aid implementors in providing the feedback expected during this stage.
 
 so I'd wouldn't say it's unreasonable for someone to block a proposal over unmerged tests today 🤷
 
-[09:56:34.0289] <linus>
+[16:56:34.289] <linus>
 but i support whatever process change improves the situation for implementers
 
 
 2026-06-19
-[05:58:09.0322] <Rob Palmer>
+[12:58:09.322] <Rob Palmer>
 Good morning, spec fans.  Please take 30 seconds to fill in this interest survey for September 2026 meeting in Tokyo 🇯🇵
 
 - [**September 2026 Plenary - Interest to Attend In-Person**](https://github.com/tc39/Reflector/issues/585)
@@ -338,45 +284,28 @@ Sony Interactive Entertainment will be hosting in the same location as 2024.  Yo
 
 
 2026-06-22
-[09:57:48.0886] <mgaudet>
+[16:57:48.886] <mgaudet>
 I have a dumb test262 question: What's the story for host hooks; e.g. for SafeResolve, it's currently specified as an operation that has no visible script semantics; for getting from stage 2.7 to 3 the work would be adding a host-operation that does this and then using that to write tests... right?
 
-[13:31:46.0749] <mgaudet>
+[20:31:46.749] <mgaudet>
 Relatedly; for 2.7 I need editor approval of spec text -- how does one request that review? 
 
-[14:39:21.0064] <Michael Ficarra>
+[21:39:21.064] <Michael Ficarra>
 @mgaudet:mozilla.org add it to an upcoming meeting agenda, list its current stage as pre-2.7, and state that it will be seeking Stage 2.7 (or later) in the topic title
 
-[14:40:37.0708] <Michael Ficarra>
+[21:40:37.708] <Michael Ficarra>
 the editors review the agenda around 2 weeks prior to each plenary and prioritise editorial reviews based on how risky we think they are
 
 
 2026-06-26
-[09:33:04.0053] <keith_miller>
+[16:33:04.053] <keith_miller>
 Is the July TC-39 meeting not on the calendar for anyone else? shu and I don't see it
 
-[09:37:57.0951] <Chris de Almeida>
+[16:37:57.951] <Chris de Almeida>
 ✅️  added
 
 
 2026-06-29
-[00:56:36.0416] <Rob Palmer>
-Please take 30 seconds to fill in this interest survey for September 2026 meeting in Tokyo 🇯🇵
-
-	•	https://github.com/tc39/Reflector/issues/585
-
-Thanks to the 22 folk who have already replied.
-
-[00:57:39.0149] <Rob Palmer>
-* Please take 30 seconds to fill in this interest survey for September 2026 meeting in Tokyo 🇯🇵
-    https://github.com/tc39/Reflector/issues/585
-Thanks to the 22 folk who have already replied.
-
-[00:58:05.0504] <Rob Palmer>
-* Please take 30 seconds to fill in this interest survey for September 2026 meeting in Tokyo 🇯🇵
- - https://github.com/tc39/Reflector/issues/585
- Thanks to the 22 folk who have already replied.
-
-[00:58:26.0595] <Rob Palmer>
-* Reminder:  Please take 30 seconds to fill in this interest survey for September 2026 meeting in Tokyo 🇯🇵  - https://github.com/tc39/Reflector/issues/585  Thanks to the 22 folk who have already replied.
+[07:56:36.416] <Rob Palmer>
+Reminder:  Please take 30 seconds to fill in this interest survey for September 2026 meeting in Tokyo 🇯🇵  - https://github.com/tc39/Reflector/issues/585  Thanks to the 22 folk who have already replied.
 

@@ -1,15 +1,15 @@
 2024-10-01
-[13:10:09.0174] <Andreu Botella ✈️>
+[20:10:09.174] <Andreu Botella ✈️>
 https://github.com/tc39/agendas/pull/1703
 
 
 2024-10-07
-[01:41:13.0061] <Andreu Botella (at TC39, 🕐 JST)>
+[08:41:13.061] <Andreu Botella (at TC39, 🕐 JST)>
 Way too late, but I just added slides for this week's update: https://github.com/tc39/agendas/pull/1716
 
 
 2024-10-11
-[10:35:41.0136] <nicolo-ribaudo>
+[17:35:41.136] <nicolo-ribaudo>
 Hello 👋
 
 I wrote down an alternative proposal for the integration of AsyncContext with events, to run the event handlers using the dispatch context rather than the registration context.
@@ -20,17 +20,23 @@ https://hackmd.io/@nicolo-ribaudo/rJhdk8HyJe
 
 
 2024-10-24
-[06:11:46.0655] <nicolo-ribaudo>
+[13:11:46.655] <nicolo-ribaudo>
 Justin Ridgewell As you asked last time, here is an example where there is a significant difference between keeping the fallback stack and not doing it.
 
 ```js
-const appID = new AsyncContext.Variable();
+Event.captureFallbackContext(() => { // this establishes the "root context",
+                                     // which is actually implicitly done by the
+                                     // browser. This call is just to show it
+                                     // explicitly.
 
-appID.run("Red", () => Event.captureFallbackContext(red));
-appID.run("Blue", () => Event.captureFallbackContext(blue));
+  const appID = new AsyncContext.Variable();
 
-addEventListener('unhandledrejection', () => {
-  console.log(`There has been an unhandled promise rejection in app ${appID.get()}`);
+  appID.run("Red", () => Event.captureFallbackContext(red));
+  appID.run("Blue", () => Event.captureFallbackContext(blue));
+
+  addEventListener('unhandledrejection', () => {
+    console.log(`There has been an unhandled promise rejection in app ${appID.get()}`);
+  });
 });
 ```
 
@@ -42,13 +48,22 @@ export function red() {
 }
 ```
 
-when the user clicks on the document, this logs `There has been an unhandled promise rejection in app Red`.
+**With the current "stack" proposal**
 
-If instead `Blue` runs `document.click()`:
-- with the current proposal, it would log `There has been an unhandled promise rejection in app Red`
-- if we don't save the stack and just use the fallback when the event comes from the browser, it would log `There has been an unhandled promise rejection in app Blue`
+- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
+- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Red`.
 
-[06:14:49.0554] <nicolo-ribaudo>
+**Without the stack, only using the fallback for browser-dispatched events**
+
+- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
+- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Blue`.
+
+**Without the stack, using the fallback when the event not dispatched from within the same "fallback zone"**
+
+- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app undefined`.
+- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app undefined`.
+
+[13:14:49.554] <nicolo-ribaudo>
 Also, I'm seeing in the notes a question about how long the bootstrap context lives.
 
 The effects on that of
@@ -63,7 +78,7 @@ addEventListener("foo", AsyncContext.Snapshot.wrap(() => {}));
 - `Event.captureFallbackContext` only holds the context alive if there are event listeners registered inside it
 - differently from the other "let's always go with the registration context" approach, this only captures the context when explicitly asked to (through the `.captureFallbackContext` API)
 
-[06:21:25.0879] <nicolo-ribaudo>
+[13:21:25.879] <nicolo-ribaudo>
 > <@nicolo-ribaudo:matrix.org> Also, I'm seeing in the notes a question about how long the bootstrap context lives.
 > 
 > The effects on that of
@@ -88,169 +103,8 @@ Event.captureFallbackContext(() => {
 ```
 only captures one context, while the approach where we use the registration context by default would capture two different contexts
 
-[06:30:32.0278] <nicolo-ribaudo>
- * Justin Ridgewell As you asked last time, here is an example where there is a significant difference between keeping the fallback stack and not doing it.
-
-```js
-Event.captureFallbackContext(() => { // this establishes the "root context", which is actually implicitly done by the browser
-
-  const appID = new AsyncContext.Variable();
-
-  appID.run("Red", () => Event.captureFallbackContext(red));
-  appID.run("Blue", () => Event.captureFallbackContext(blue));
-
-  addEventListener('unhandledrejection', () => {
-    console.log(`There has been an unhandled promise rejection in app ${appID.get()}`);
-  });
-});
-```
-
-where `red` is defined as
-
-```js
-export function red() {
-  document.addEventListener("click", () => { Promise.reject() });
-}
-```
-
-**With the current "stack" proposal**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Red`.
-
-**Without the stack, only using the fallback for browser-dispatched events**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Blue`.
-
-**Without the stack, using the fallback when the event not dispatched from within the same "fallback zone"**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app undefined`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app undefined`.
-
-[06:31:19.0552] <nicolo-ribaudo>
- * Justin Ridgewell As you asked last time, here is an example where there is a significant difference between keeping the fallback stack and not doing it.
-
-```js
-Event.captureFallbackContext(() => { // this establishes the "root context",
-                                     // which is actually implicitly done by the
-                                     // browser. This call is just to show it
-                                     // explicitly.
-  const appID = new AsyncContext.Variable();
-
-  appID.run("Red", () => Event.captureFallbackContext(red));
-  appID.run("Blue", () => Event.captureFallbackContext(blue));
-
-  addEventListener('unhandledrejection', () => {
-    console.log(`There has been an unhandled promise rejection in app ${appID.get()}`);
-  });
-});
-```
-
-where `red` is defined as
-
-```js
-export function red() {
-  document.addEventListener("click", () => { Promise.reject() });
-}
-```
-
-**With the current "stack" proposal**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Red`.
-
-**Without the stack, only using the fallback for browser-dispatched events**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Blue`.
-
-**Without the stack, using the fallback when the event not dispatched from within the same "fallback zone"**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app undefined`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app undefined`.
-
-[06:31:25.0396] <nicolo-ribaudo>
- * Justin Ridgewell As you asked last time, here is an example where there is a significant difference between keeping the fallback stack and not doing it.
-
-```js
-Event.captureFallbackContext(() => { // this establishes the "root context",
-                                     // which is actually implicitly done by the
-                                     // browser. This call is just to show it
-                                     // explicitly.
-
-  const appID = new AsyncContext.Variable();
-
-  appID.run("Red", () => Event.captureFallbackContext(red));
-  appID.run("Blue", () => Event.captureFallbackContext(blue));
-
-  addEventListener('unhandledrejection', () => {
-    console.log(`There has been an unhandled promise rejection in app ${appID.get()}`);
-  });
-});
-```
-
-where `red` is defined as
-
-```js
-export function red() {
-  document.addEventListener("click", () => { Promise.reject() });
-}
-```
-
-**With the current "stack" proposal**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Red`.
-
-**Without the stack, only using the fallback for browser-dispatched events**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app Red`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app Blue`.
-
-**Without the stack, using the fallback when the event not dispatched from within the same "fallback zone"**
-
-- when the user clicks on the document, it logs `There has been an unhandled promise rejection in app undefined`.
-- if Blue runs `document.click()`, it logs `There has been an unhandled promise rejection in app undefined`.
-
-[14:31:45.0241] <Steve Hicks>
+[21:31:45.241] <Steve Hicks>
 I had a question about the interaction between this and other non-event systems - suppose a framework provides lifecycle callbacks and it makes sense to have a similar treatment - do we end up nesting `Event.captureFallbackContext(() => Framework.captureFallbackContext(() => ...))`?  Or does it make sense to generalize via (strawman)
-
-```
-namespace AsyncContext {
-  const fallbackSnapshot = new Variable({defaultValue: new Snapshot()});
-  export function captureFallback(fn) {
-    return fallbackSnapshot.run(new Snapshot(), fn);
-  }
-  export function wrapFallback(fn) {
-    const savedFallback = fallbackSnapshot.get();
-    return () => savedFallback.isParentOfCurrentContext() ? fn() : savedFallback.run(fn);
-  }
-}
-```
-
-and then frameworks can piggyback on the same boundaries?
-
-[14:31:54.0384] <Steve Hicks>
- * I had a question about the interaction between this and other non-event systems - suppose a framework provides lifecycle callbacks and it makes sense to have a similar treatment - do we end up nesting `Event.captureFallbackContext(() => Framework.captureFallbackContext(() => ...))`?  Or does it make sense to generalize via (strawman)
-
-```javascript
-namespace AsyncContext {
-  const fallbackSnapshot = new Variable({defaultValue: new Snapshot()});
-  export function captureFallback(fn) {
-    return fallbackSnapshot.run(new Snapshot(), fn);
-  }
-  export function wrapFallback(fn) {
-    const savedFallback = fallbackSnapshot.get();
-    return () => savedFallback.isParentOfCurrentContext() ? fn() : savedFallback.run(fn);
-  }
-}
-```
-
-and then frameworks can piggyback on the same boundaries?
-
-[14:32:36.0079] <Steve Hicks>
- * I had a question about the interaction between this and other non-event systems - suppose a framework provides lifecycle callbacks and it makes sense to have a similar treatment - do we end up nesting `Event.captureFallbackContext(() => Framework.captureFallbackContext(() => ...))`?  Or does it make sense to generalize via (strawman)
 
 ```javascript
 namespace AsyncContext {
@@ -269,48 +123,41 @@ and then frameworks (or other specs) can piggyback on the same boundaries?
 
 
 2024-10-29
-[07:14:29.0151] <Andreu Botella>
-Hey, I noticed that the AsyncContext meeting seems to be set in UTC time, which means it will be at a different time until spring for any timezones going out of DST soon
+[14:14:29.151] <Andreu Botella>
+Hey, I noticed that the AsyncContext meeting seems to be set in UTC time, which means it will be at a different time until spring for any timezones going out of DST soon or already
 
-[07:15:15.0157] <Andreu Botella>
- * Hey, I noticed that the AsyncContext meeting seems to be set in UTC time, which means it will be at a different time until spring for any timezones going out of DST soon or already
-
-[07:15:37.0407] <Andreu Botella>
+[14:15:37.407] <Andreu Botella>
 and for me, that makes it conflict with a meeting which I could skip once in a while, but not every time
 
-[07:49:20.0488] <Chengzhong Wu>
-I have conflicts after the timezone change. Maybe we can move the meeting an hour after the current time, starting next time in November?
+[14:49:20.488] <Chengzhong Wu>
+I have conflicts after the timezone change as well. Maybe we can move the meeting an hour after the current time, starting next time in November?
 
-[07:52:29.0692] <Chengzhong Wu>
- * I have conflicts after the timezone change as well. Maybe we can move the meeting an hour after the current time, starting next time in November?
-
-[07:53:39.0510] <Andreu Botella>
+[14:53:39.510] <Andreu Botella>
 we're talking 5 PM UK, 6 PM CET, 1 PM ET, 10 AM PT, right?
 
-[08:00:00.0700] <Chengzhong Wu>
+[15:00:00.700] <Chengzhong Wu>
 after the timezone change, the meeting time now is 4pm-5pm UTC. The proposed new time is 5pm-6pm UTC
 
-[08:37:38.0479] <Steve Hicks>
+[15:37:38.479] <Steve Hicks>
 It's always a weird couple weeks when Europe has changed time zones but US hasn't yet (or vice versa). If only everybody just kept everything pinned to UTC, it wouldn't be an issue... 🤔
 
-[08:37:54.0027] <littledan>
+    [thread: 1 message, see threads/2024-10-29-01.txt]
+
+[15:37:54.027] <littledan>
 this time it's just one week btw
 
-[08:41:56.0449] <Chengzhong Wu>
-lol let's cancel daylight saving times
-
-[08:43:26.0683] <nicolo-ribaudo>
+[15:43:26.683] <nicolo-ribaudo>
 Let's pin the meeting to US timezones rather than UTC? Right now it's pinned to UTC
 
-[08:44:13.0076] <Chengzhong Wu>
+[15:44:13.076] <Chengzhong Wu>
 sounds good to me
 
-[09:04:51.0814] <Chengzhong Wu>
+[16:04:51.814] <Chengzhong Wu>
 The meeting is happening now, 5 of us in the room
 
 
 2024-10-30
-[13:58:28.0187] <Chris de Almeida>
+[20:58:28.187] <Chris de Almeida>
 > <@littledan:matrix.org> My experience is that programming against UTC ends up being more disruptive because conflicts are scheduled in local time. Anyway, agree that we should worry about this in November.
 
 as the prophecy foretold

@@ -1,210 +1,186 @@
 2026-10-05
-[09:22:21.0482] <linus>
+[16:22:21.482] <linus>
 there's a number of Richard's PRs reviewed by me and mine reviewed by Richard, would be good to get more eyes on those :)
 
 
 2026-10-08
-[07:54:31.0975] <nicolo-ribaudo>
+[14:54:31.975] <nicolo-ribaudo>
 Sorry I forgot to mention it, but I'm off today and won't join the meeting 
 
-[08:12:22.0553] <linus>
+[15:12:22.553] <linus>
 we decided to skip today, I suggest we prioritize reviews of the remaining stage 4 PRs and then get to the editorial ones
 
 
 2026-10-14
-[05:25:08.0259] <linus>
+[12:25:08.259] <linus>
 i'm off tomorrow; happy to reply to PR feedback async though
 
 
 2026-10-15
-[05:38:50.0621] <nicolo-ribaudo>
+[12:38:50.621] <nicolo-ribaudo>
 Richard Gibson / rbuckton If you are looking for something to do before the meeting, it'd be great to get a review from at least one of you two for https://github.com/tc39/ecma262/pull/3970 and https://github.com/tc39/ecma262/pull/3969
 
-[05:39:31.0246] <nicolo-ribaudo>
+[12:39:31.246] <nicolo-ribaudo>
 (top two items in the priorities project; they need at least 1 extra approval and then they can be marked as ready to merge)
 
-[07:38:09.0591] <rbuckton>
+[14:38:09.591] <rbuckton>
 I'm looking at 3970 now but won't be finished by today's meeting
 
-[08:01:51.0705] <nicolo-ribaudo>
+[15:01:51.705] <nicolo-ribaudo>
 Meeting time!
 
 
 2026-10-16
-[09:38:32.0885] <nicolo-ribaudo>
+[16:38:32.885] <nicolo-ribaudo>
 GH decided to jumpscare me with my temporal review
 
-[09:38:56.0736] <nicolo-ribaudo>
+[16:38:56.736] <nicolo-ribaudo>
 (it actually worked)
 
-[10:07:38.0258] <Michael Ficarra>
+[17:07:38.258] <Michael Ficarra>
 I never, ever do those queued review things, and that is a major reason why
 
-[10:07:46.0020] <Michael Ficarra>
+[17:07:46.020] <Michael Ficarra>
 just leave every comment individually
 
-[14:31:49.0171] <ptomato (out)>
+[21:31:49.171] <ptomato (out)>
 as the recipient I found that difficult to work with when there are a lot of comments, FWIW
 
 
 2026-10-18
-[17:31:17.0940] <nicolo-ribaudo>
+[00:31:17.940] <nicolo-ribaudo>
 I finished my temporal review round. To reduce the number of comments I ended up deleting all the trivial ones (where I had just a suggestion block and nothing else) and submitting them as a PR on philip's fork instead: https://github.com/tc39/ecma262/pull/3966#issuecomment-6243224324
 
-[17:32:07.0734] <nicolo-ribaudo>
+[00:32:07.734] <nicolo-ribaudo>
 Also I submitted https://github.com/tc39/ecma262/pull/3996 so that then the temporal PR can be rebased on it and be checked for the alias names in CI
 
-[17:40:14.0340] <nicolo-ribaudo>
+[00:40:14.340] <nicolo-ribaudo>
 Also here there is a comment where I'm asking for opinions: https://github.com/tc39/ecma262/pull/3966#discussion_r4288798569 (posting it here so that it doesn't get lost)
 
 
 2026-10-20
-[08:18:38.0326] <Chris de Almeida>
+[15:18:38.326] <Chris de Almeida>
 I know the editors are busy with actual editorial work, but I would like to get this merged in the near future if there are no issues with it   🙏
 
 https://github.com/tc39/ecmarkup/pull/733
 
-[08:26:19.0161] <Michael Ficarra>
+[15:26:19.161] <Michael Ficarra>
 god, that is soooo far down on the list, Chris
 
-[08:27:26.0651] <Michael Ficarra>
+[15:27:26.651] <Michael Ficarra>
 also the problem is transparent backgrounds on images, not lack of control over light/dark mode
 
-[08:27:49.0021] <Michael Ficarra>
+[15:27:49.021] <Michael Ficarra>
 we can fix it by either not having transparent backgrounds or having the SVG text be responsive to light/dark preference
 
-[08:29:00.0795] <Michael Ficarra>
+[15:29:00.795] <Michael Ficarra>
 as far as ecmarkup PRs go, I think we need to resolve this one in the next call: https://github.com/tc39/ecmarkup/pull/678
 
-[08:29:30.0849] <nicolo-ribaudo>
+[15:29:30.849] <nicolo-ribaudo>
 Maybe we need a GH project for "editor call" so that we can add things from other repos
 
-[08:29:38.0877] <Michael Ficarra>
+[15:29:38.877] <Michael Ficarra>
 personally I can't stand the IETF quibbling over shall/must/whatever
 
-[08:30:15.0814] <Michael Ficarra>
+[15:30:15.814] <Michael Ficarra>
 yeah I've thought about that before too because ecmarkup comes up often, but sometimes entirely unrelated issues also come up
 
-[08:30:40.0023] <Michael Ficarra>
+[15:30:40.023] <Michael Ficarra>
 do GH projects allow you to add issues from outside your org?
 
-[08:30:44.0831] <Michael Ficarra>
+[15:30:44.831] <Michael Ficarra>
 like esmeta for example
 
-[08:34:04.0023] <nicolo-ribaudo>
+[15:34:04.023] <nicolo-ribaudo>
 Yes
 
-[09:24:10.0901] <Chris de Almeida>
+[16:24:10.901] <Chris de Almeida>
 it's both
 
-[09:37:03.0523] <Michael Ficarra>
+[16:37:03.523] <Michael Ficarra>
 then let's do it
 
-[12:56:52.0983] <Michael Ficarra>
+[19:56:52.983] <Michael Ficarra>
 I feel like we need to get @leaverou:matrix.org to weigh in here
-
-[12:57:01.0982] <Michael Ficarra>
-* I feel like we need to get @leaverou:matrix.org to weigh in here
 
 
 2026-10-22
-[07:56:38.0632] <nicolo-ribaudo>
+[14:56:38.632] <nicolo-ribaudo>
 Exactly what we need for our meeting
 
-[09:07:32.0057] <Richard Gibson>
+[16:07:32.057] <Richard Gibson>
 ecmarkup PRs to review:
 * https://github.com/tc39/ecmarkup/pull/678
 * https://github.com/tc39/ecmarkup/pull/664
 * https://github.com/tc39/ecmarkup/pull/663
 
-[09:08:24.0433] <Richard Gibson>
+[16:08:24.433] <Richard Gibson>
 and then https://github.com/tc39/ecmarkup/pull/733
 
-[09:09:28.0063] <Richard Gibson>
+[16:09:28.063] <Richard Gibson>
 and https://github.com/tc39/ecmarkup/pull/731 (which is purely documentation)
 
-[10:10:45.0397] <Michael Ficarra>
+[17:10:45.397] <Michael Ficarra>
 I tried using https://www.specref.org/, but backrefs don't seem to be working?
 
-[10:13:47.0939] <nicolo-ribaudo>
+[17:13:47.939] <nicolo-ribaudo>
 Here: https://github.com/w3c/webref/blob/curated/ed/backrefs/ecmascript.json
 
-[10:32:48.0269] <Michael Ficarra>
+[17:32:48.269] <Michael Ficarra>
 woah, that's a lot more references than I expected
 
-[10:33:49.0104] <nicolo-ribaudo>
+[17:33:49.104] <nicolo-ribaudo>
 Well it includes our own proposals
 
 
 2026-10-23
-[09:42:18.0454] <nicolo-ribaudo>
+[16:42:18.454] <nicolo-ribaudo>
 I sometimes wish our AOs could have generics for argument & return types
 
-[09:44:44.0171] <nicolo-ribaudo>
-Anyway, a follow up to https://github.com/tc39/ecma262/pull/3995 will be to relax all the time-related AOs that UTC() calls from `time value` to `integral Number`, which is very unfortunate given for all the other callers are actually time values
-
-[09:49:26.0459] <nicolo-ribaudo>
-* Anyway, a follow up to https://github.com/tc39/ecma262/pull/3995 will be to relax all the time-related AOs that UTC() calls from `time value` to `integral Number`, ~~which is very unfortunate given for all the other callers are actually time values~~ (edit: not true)
-
-[09:49:38.0704] <nicolo-ribaudo>
-* Anyway, a follow up to https://github.com/tc39/ecma262/pull/3995 will be to relax all the time-related AOs that UTC() calls from `time value` to `integral Number`, <del>which is very unfortunate given for all the other callers are actually time values</del> (edit: not true)
+[16:44:44.171] <nicolo-ribaudo>
+Anyway, a follow up to https://github.com/tc39/ecma262/pull/3995 will be to relax all the time-related AOs that UTC() calls from `time value` to `integral Number`, <del>which is very unfortunate given for all the other callers are actually time values</del> (edit: not true)
 
 
 2026-10-25
-[07:53:06.0935] <bakkot>
+[14:53:06.935] <bakkot>
 a bunch of those LLM PRs were trivially correct unfortunately
 
-[07:56:46.0996] <linus>
+[14:56:46.996] <linus>
 I don't think it's acceptable to dump 20+ PRs on the queue without getting in touch first
 
-[07:56:59.0121] <linus>
+[14:56:59.121] <linus>
 they can still be reviewed if anyone's interested 
 
-[07:58:48.0428] <nicolo-ribaudo>
+[14:58:48.428] <nicolo-ribaudo>
 The one I closed I didn't even read the diff, which is how I enforce AI policies without regrets. We could leave a comment saying that the author can re-open them following the policy if they want
 
-[08:01:26.0906] <nicolo-ribaudo>
+[15:01:26.906] <nicolo-ribaudo>
 I'm creating an "AI policy violation" label as a cheap way for us to mark the PR in a way that tells the author why it's closed
 
-[08:03:50.0548] <bakkot>
+[15:03:50.548] <bakkot>
 I care more about the spec being correct even when the person opening the issues is rude about it
 
-[08:04:06.0516] <bakkot>
+[15:04:06.516] <bakkot>
 I can go through them and file issues if you want 
 
-[08:04:28.0286] <bakkot>
+[15:04:28.286] <bakkot>
 Not saying that you shouldn't have closed them just that there is still stuff to do
 
-[08:05:12.0538] <linus>
+[15:05:12.538] <linus>
 i don't think anyone is denying that :)
 
 
 2026-10-26
-[10:10:37.0393] <nicolo-ribaudo>
+[17:10:37.393] <nicolo-ribaudo>
 Richard Gibson https://github.com/tc39/ecma262/pull/3966#discussion_r4353456448
 
 Do you remember what was the implementation divergence with passing Intl objects to temporal?
 
-[10:19:08.0414] <ptomato>
+[17:19:08.414] <ptomato>
 when I update the Temporal PR after having addressed this round of comments, should I squash the commits from the previous round of comments? or will some of you still need to look at them?
 
-[10:39:22.0335] <Richard Gibson>
+[17:39:22.335] <Richard Gibson>
 ```
-$ eshost -sx 'try {
-  const pd = globalThis.Temporal?.PlainDate.from("1955-11-05");
-  if (pd && globalThis.Intl) {
-    print(`${pd.withCalendar(new Intl.DateTimeFormat("en-u-ca-hebrew"))}`);
-  }
-} catch (err) { print(`<${err.name}>`); }'
-#### JavaScriptCore, SpiderMonkey, V8
-<TypeError>
-
-#### LibJS
-1955-11-05[u-ca=[object Intl.DateTimeFormat]]
-```
-
-[10:41:42.0088] <Richard Gibson>
-* ```
 $ eshost -sx 'try {
   const pd = globalThis.Temporal?.PlainDate.from("1955-11-05");
   if (pd && globalThis.Intl) {
@@ -219,56 +195,56 @@ $ eshost -sx 'try {
 1955-11-05[u-ca=[object Intl.DateTimeFormat]]
 ```
 
-[10:46:41.0638] <nicolo-ribaudo>
+[17:46:41.638] <nicolo-ribaudo>
 I'm personally fine with squashing
 
-[11:00:34.0111] <Richard Gibson>
+[18:00:34.111] <Richard Gibson>
 same
 
 
 2026-10-28
-[08:48:35.0546] <ptomato>
+[15:48:35.546] <ptomato>
 Richard Gibson: I seem to remember we concluded in a previous editor call that we wouldn't change the types of the exceptions as part of the Temporal Stage 4 PR. is it OK if I resolve your comments about exception types, or do you need them in order to prepare your follow-up?
 
-[09:11:01.0165] <Michael Ficarra>
+[16:11:01.165] <Michael Ficarra>
 changing types of exceptions isn't editorial, I'm confused
 
-[10:57:13.0699] <ptomato>
+[17:57:13.699] <ptomato>
 it would be a normative change and IIRC we agreed not to block the PR on such change, if it indeed even reaches consensus
 
-[10:59:07.0812] <nicolo-ribaudo>
+[17:59:07.812] <nicolo-ribaudo>
 I agree, I'd keep the current PR to what has stage 4 now
 
-[10:59:51.0962] <ptomato>
+[17:59:51.962] <ptomato>
 yeah so the question is just can I resolve those comments now, or later
 
-[11:03:32.0552] <nicolo-ribaudo>
+[18:03:32.552] <nicolo-ribaudo>
 Maybe [@gibson042:matrix.org](https://matrix.to/#/@gibson042:matrix.org) could you put them into a new issue?
 
 
 2026-10-29
-[19:35:25.0419] <Richard Gibson>
+[02:35:25.419] <Richard Gibson>
 ptomato do you have a link to them? A new issue does seem best.
 
-[06:26:32.0496] <ptomato>
+[13:26:32.496] <ptomato>
 Richard Gibson: all the comments forming part of this review: https://github.com/tc39/ecma262/pull/3966#pullrequestreview-5269910210
 
-[06:37:02.0975] <ptomato>
+[13:37:02.975] <ptomato>
 also https://github.com/tc39/ecma262/pull/3966#discussion_r4066406667
 
-[07:53:01.0544] <nicolo-ribaudo>
+[14:53:01.544] <nicolo-ribaudo>
 Hey I'm at TPAC this week, I'll not join our meeting
 
-[08:02:10.0147] <ptomato>
+[15:02:10.147] <ptomato>
 I'm also not joining, but I'd like to join next week after I finish addressing more of the comments - it'd probably be helpful to go over the remaining ones
 
-[09:23:16.0988] <Michael Ficarra>
+[16:23:16.988] <Michael Ficarra>
 FYI @ljharb:matrix.org there's now 18 PRs marked ready to merge
 
-[10:42:56.0248] <Richard Gibson>
+[17:42:56.248] <Richard Gibson>
 opened https://github.com/tc39/ecma262/issues/4037 and https://github.com/tc39/ecma262/issues/4038
 
-[11:21:01.0287] <Richard Gibson>
+[18:21:01.287] <Richard Gibson>
 Michael Ficarra if you're looking for lucky number 20, here are some good candidates:
 * https://github.com/tc39/ecma262/pull/3935
 * https://github.com/tc39/ecma262/pull/3587
@@ -277,19 +253,19 @@ Michael Ficarra if you're looking for lucky number 20, here are some good candid
 
 
 2026-10-30
-[09:23:47.0743] <nicolo-ribaudo>
+[16:23:47.743] <nicolo-ribaudo>
 linus Do you want to re-review https://github.com/tc39/ecma262/pull/3294?
 
-[09:27:13.0020] <nicolo-ribaudo>
+[16:27:13.020] <nicolo-ribaudo>
 If not I'll stamp that PR even if it has a dependency. I just rebased it on top of the other PR, and it will be trivial for Jordan to drop the first commit (which is the dependency) after merging it.
 
-[09:27:45.0902] <linus>
+[16:27:45.902] <linus>
 looking
 
-[09:32:13.0172] <linus>
+[16:32:13.172] <linus>
 ✅
 
-[12:09:00.0114] <bakkot>
+[19:09:00.114] <bakkot>
 alright I have acted on all of the AI PRs except for
 - https://github.com/tc39/ecma262/pull/4030
 - https://github.com/tc39/ecma262/pull/4020
@@ -299,11 +275,11 @@ alright I have acted on all of the AI PRs except for
 
 the first because I don't think the pedantically-correct tweak improves understanding, the rest because the memory model stuff scares me
 
-[12:09:32.0622] <bakkot>
+[19:09:32.622] <bakkot>
 I think there plausibly are actual normative bugs in 4020 and 4021 unfortunately
 
 
 2026-10-31
-[22:40:06.0538] <ljharb>
+[05:40:06.538] <ljharb>
 so just fyi, gh pages deploys are broken rn because previews are making things too large. i'm almost done with a commit that will save a bunch of space without having to delete any previews; once that's pushed up i should be able to land the rest of the PRs.
 
