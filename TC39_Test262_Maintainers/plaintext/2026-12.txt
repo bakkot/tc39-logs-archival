@@ -125,3 +125,24 @@ lmao I was just writing that I figured it would just lead to bots in their Zulip
 [00:12:02.634] <Michael Ficarra>
 I guess exactly the thing I figured would happen happened
 
+[17:04:22.709] <ptomato>
+let's put this on the agenda for next time
+
+[17:04:42.389] <ptomato>
+thanks for that weeks-long effort Kevin!
+
+[17:06:14.378] <ptomato>
+just from following along with the github notifications it seems like most of the AI PRs did actually base their tests on an engine bug or divergence, so it seems like we're not getting a lot of low-value PRs that are past the point of diminishing returns. I'm curious, is that your impression as well?
+
+[17:07:01.355] <bakkot>
+yes, at least so far
+
+[17:10:36.646] <ptomato>
+it seems to me that if we want to keep accepting these, while also coping with the volume without heroics, we need some sort of verification tooling
+
+[17:11:24.243] <ptomato>
+like, ESMeta currently can't handle most test262 PRs. but if we could teach it how to import a proposal on top of its mechanization of the spec, that would probably change
+
+[21:04:36.698] <bakkot>
+for at least this class of tests, correctness is generally pretty easy, and most of my time is spent on completeness/redundancy/conventions, which unfortunately esmeta cannot hep with
+
